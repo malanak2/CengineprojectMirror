@@ -12,16 +12,13 @@
 
 // No need to make allocations synchronous without Tracy enabled
 #ifdef TRACY_ENABLE
-std ::mutex memoryLock;
 void *operator new(std ::size_t count) {
-  std ::lock_guard lock(memoryLock);
   auto ptr = malloc(count);
-  TracyAllocS(ptr, count,64);
+  TracyAlloc(ptr, count);
   return ptr;
 }
 void operator delete(void *ptr) noexcept {
-  std ::lock_guard lock(memoryLock);
-  TracyFreeS(ptr, 64);
+  TracyFree(ptr);
   free(ptr);
 }
 #endif

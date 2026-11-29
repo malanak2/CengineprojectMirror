@@ -19,17 +19,14 @@
 #endif
 /// Loads a text file from the resources directory
 int FileUtil::ReadFile(std::string path, std::string *result) {
-  std::ifstream file;
   path = sanitizePath(path);
-  file.open(path, std::ios::in | std::ios::ate);
-  if (!file.is_open()) {
-    return -1;
-  }
+  std::ifstream file(path, std::ios::in | std::ios::binary | std::ios::ate);
+  if (!file.is_open()) return -1;
   auto size = file.tellg();
   file.seekg(0);
-  std::string out(size, '\0');
-  file.read(&out[0], size);
-  file.close();
+  std::string out(static_cast<size_t>(size), '\0');
+  file.read(out.data(), size);
+  out.resize(static_cast<size_t>(file.gcount()));   // never keep unread padding
   result->append(out);
   return 0;
 }
