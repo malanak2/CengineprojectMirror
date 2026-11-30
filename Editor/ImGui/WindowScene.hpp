@@ -116,7 +116,7 @@ protected:
       if (ImGui::Button("Deselect"))
         sceneObject = nullptr;
       else {
-        auto parentSo = sceneObject->Parent.lock();
+        auto parentSo = sceneObject->GetParent().lock();
         ImGui::Text("Parent: %s", parentSo && parentSo->instance ? parentSo->_name.c_str() : "none");
         if (ImGui::Button("Move to owning scene")) {
           sceneObject->SetParent(nullptr);
@@ -254,12 +254,12 @@ protected:
           }
           for (auto &child : newSo->Children) {
             if (child) {
-              child->Parent = newSo;
+              child->SetParent(newSo);
             }
           }
 
 
-          if (auto parent = newSo->Parent.lock()) {
+          if (auto parent = newSo->GetParent().lock()) {
             auto it =
                 std::find(parent->Children.begin(), parent->Children.end(), so);
             if (it != parent->Children.end()) {

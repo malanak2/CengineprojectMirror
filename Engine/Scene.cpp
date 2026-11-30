@@ -337,7 +337,6 @@ namespace Engine
     {
       return nullptr;
     }
-      return nullptr;
   }
 
   bool Scene::WouldCycle() const
@@ -345,7 +344,7 @@ namespace Engine
     ZoneScoped;
     const std::string mine = NormalizePath(path);
     int depth = 0;
-    for (auto p = Parent.lock(); p; p = p->Parent.lock())
+    for (auto p = GetParent().lock(); p; p = p->GetParent().lock())
     {
       ++depth;
       if (auto s = std::dynamic_pointer_cast<Scene>(p))
@@ -424,7 +423,7 @@ namespace Engine
                              const std::shared_ptr<SceneObject>& parent)
   {
     CameraList cams;
-    this->Parent = parent;
+    this->SetParent(parent);
     std::string instanceName;
     try
     {
@@ -496,7 +495,7 @@ namespace Engine
 
     auto fresh = Create();
     fresh->path = path;
-    fresh->Parent = Parent;
+    fresh->SetParent(GetParent().lock());
     if (fresh->WouldCycle())
     {
       SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER,
@@ -534,7 +533,7 @@ namespace Engine
     }
     for (const auto& c : Children)
     {
-      c->Parent = self;
+      c->SetParent( self);
       c->SetOwner(self);
     }
     default_camera = fresh->default_camera;
@@ -570,7 +569,7 @@ namespace Engine
           return nullptr;
         };
         std::shared_ptr<Graphics::CameraComponent> chosen;
-        if (auto parentScene = OwnerOf(Parent.lock()))
+        if (auto parentScene = OwnerOf(GetParent().lock()))
           chosen = pick(parentScene->default_camera);
         if (!chosen)
           chosen = pick(default_camera);
@@ -601,7 +600,7 @@ namespace Engine
     std::shared_ptr<SceneObject> parentSo = parent ? parent : std::static_pointer_cast<SceneObject>(self);
     auto s = Create();
     s->path = scenePath;
-    s->Parent = parentSo;
+    s->SetParent( parentSo);
     s->saveable = saveable;
     if (s->WouldCycle())
     {
@@ -643,7 +642,7 @@ namespace Engine
       auto camobj = std::make_shared<Object>(self);
       auto so = std::make_shared<SceneObject>();
       so->_name = "Default Camera";
-      so->Parent = self;
+      so->SetParent(self);
       so->scene = self;
       so->instance = camobj;
       camobj->sceneobject = so;
@@ -728,7 +727,7 @@ namespace Engine
 
   JsonFileBase Scene::ToJson()
   {
-    if (Parent.lock())
+    if (GetParent().lock())
       return ReferenceToJson();
     return FileToJson();
   }
@@ -743,7 +742,7 @@ namespace Engine
       if (jsbase.object_type != ObjectType::Object)
         throw std::logic_error("Bad object type");
       PrefabJson js = jsbase.data;
-      this->Parent = parent;
+      this->SetParent(parent);
       this->scene = owner;
       this->_name = js.name;
       this->prefab_path = js.prefab_path;
@@ -839,7 +838,7 @@ namespace Engine
             throw std::logic_error("Bad object type");
           SceneObjectJson cjs = childJs.data;
           auto child = std::make_shared<SceneObject>();
-          child->Parent = node;
+          child->SetParent(node);
           auto c = LoadNode(child, cjs, childPath, owner);
           cams.insert(cams.end(), c.begin(), c.end());
           node->Children.push_back(child);
@@ -980,7 +979,7 @@ namespace Engine
     else so = std::make_shared<SceneObject>();
     std::shared_ptr<SceneObject> p = parent ? parent : std::static_pointer_cast<SceneObject>(SelfScene());
     auto owner = OwnerOf(p);
-    so->Parent = p;
+    so->SetParent(p);
     so->scene = owner;
     so->saveable = saveable;
     p->Children.push_back(so);
@@ -996,7 +995,7 @@ namespace Engine
   void Scene::RemoveObject(const std::shared_ptr<SceneObject>& so)
   {
     if (!so || so.get() == this) return;
-    auto parent = so->Parent.lock();
+    auto parent = so->GetParent().lock();
     if (!parent) return;
     if (so->instance)
     {
@@ -1007,11 +1006,11 @@ namespace Engine
     auto kids = so->Children;
     so->Children.clear();
     std::erase(parent->Children, so);
-    so->Parent.reset();
+    so->GetParent().reset();
     auto owner = OwnerOf(parent);
     for (const auto& child : kids)
     {
-      child->Parent = parent;
+      child->SetParent(parent);
       parent->Children.push_back(child);
       child->SetOwner(owner);
       if (child->instance) child->instance->UpdateWorldTransform();
@@ -1021,13 +1020,13 @@ namespace Engine
   void Scene::RemoveObjectCascade(const std::shared_ptr<SceneObject>& so)
   {
     if (!so || so.get() == this) return;
-    auto parent = so->Parent.lock();
+    auto parent = so->GetParent().lock();
     if (!parent) return;
     so->OnDisable();
     so->End();
     so->LateEnd();
     std::erase(parent->Children, so);
-    so->Parent.reset();
+    so->GetParent().reset();
   }
 
   std::shared_ptr<SceneObject> Scene::FindObject(const std::string& name)

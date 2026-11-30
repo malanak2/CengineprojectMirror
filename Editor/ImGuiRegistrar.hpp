@@ -33,7 +33,7 @@ public:
     auto a = std::make_shared<WindowChangeKeybind>();
     windows.insert(windows.end(), a);
     a->isOpen = false;
-    windows.insert(windows.end(), std::make_shared<WindowPhysicsSystemDebug>());
+    windows.insert(windows.end(), std::make_shared<WindowPhysicsSystemDebug>(std::static_pointer_cast<WindowScene>(windows[0])));
     windows.insert(windows.end(), std::make_shared<WindowGraphicsDebug>());
 #ifdef DEBUG
     windows.insert(windows.end(),

@@ -232,7 +232,7 @@ void Object::GetParentWorld(glm::vec3 &pos, glm::quat &rot) const {
   pos = {0, 0, 0};
   rot = glm::identity<glm::quat>();
   if (auto so = sceneobject.lock())
-    if (auto p = so->Parent.lock())
+    if (auto p = so->GetParent().lock())
       if (p->instance) {
         pos = p->instance->GetPosition();
         rot = p->instance->GetRotation();
@@ -264,7 +264,7 @@ void Object::UpdateWorldTransform() {
   glm::vec3 parentWorldPos = {0, 0, 0};
   glm::quat parentWorldRot = glm::identity<glm::quat>();
   if (auto so = sceneobject.lock()) {
-    if (auto parent = so->Parent.lock()) {
+    if (auto parent = so->GetParent().lock()) {
       if (parent->instance) {
         parentWorldPos = parent->instance->GetPosition();
         parentWorldRot = parent->instance->GetRotation();

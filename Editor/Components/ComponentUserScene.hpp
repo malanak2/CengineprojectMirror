@@ -6,6 +6,24 @@
 
 namespace Editor
 {
+  class HolderScene : public Engine::Scene
+  {
+    std::shared_ptr<Scene> GetRootScene() override
+    {
+      return std::static_pointer_cast<Scene>(this->shared_from_this());
+    }
+    std::weak_ptr<SceneObject> GetParent() const override
+    {
+      return std::weak_ptr<SceneObject>();
+    }
+    void Update() override {}
+    void OnEnable() override {}
+    void OnDisable(bool ignoreState) override {}
+    void EarlySetup() override {}
+    void Setup() override {}
+    void End() override {}
+    void LateEnd() override {}
+  };
   class [[=Engine::Attr::Script{}]] ComponentUserScene : public Engine::IComponent
   {
     REGISTER_CLASS(ComponentUserScene)
@@ -64,7 +82,7 @@ namespace Editor
       }
       auto js = sceneHolder->ToJson();
       Engine::CameraList cams;
-      scenePlayHolder = std::static_pointer_cast<Engine::Scene>(Engine::Scene::CreateFromJson(
+      scenePlayHolder = std::static_pointer_cast<Engine::Scene>(HolderScene::CreateFromJson(
         js, object.lock()->sceneobject.lock()->GetRootScene(), object.lock()->sceneobject.lock(), cams));
       object.lock()->sceneobject.lock()->Children.push_back(scenePlayHolder);
       scenePlayHolder->saveable = false;
@@ -136,7 +154,7 @@ namespace Editor
         SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Cannot load when loaded");
         return;
       }
-      sceneHolder = Engine::Scene::Load(path);
+      sceneHolder = HolderScene::Load(path);
       if (sceneHolder == nullptr)
       {
         SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Tried to load scene, but nullptr");

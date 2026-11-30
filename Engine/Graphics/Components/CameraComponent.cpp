@@ -91,7 +91,7 @@ void CameraComponent::recalculateMatrixes() {
 
   // Handle physics interpolation if present
   if (auto so = obj->sceneobject.lock()) {
-    if (auto parentSO = so->Parent.lock()) {
+    if (auto parentSO = so->GetParent().lock()) {
       if (parentSO->instance) {
         if (auto phys =
                 parentSO->instance->GetComponent<Physics::ComponentPhysics>()) {
@@ -123,7 +123,7 @@ bool CameraComponent::isUpToDate() {
   if (Physics::PhysicsSystem::interpolateRendering &&
       Engine::Engine::isSimulationEnabled) {
     if (auto so = obj->sceneobject.lock()) {
-      if (auto parentSO = so->Parent.lock()) {
+      if (auto parentSO = so->GetParent().lock()) {
         if (parentSO->instance &&
             parentSO->instance->GetComponent<Physics::ComponentPhysics>()) {
           return false;

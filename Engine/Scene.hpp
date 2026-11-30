@@ -30,10 +30,6 @@ public:
   //! @instance Ptr to object
   //!
   std::shared_ptr<Engine::Object> instance;
-  //!
-  //! @Parent Ptr ro parent sceneObject
-  //!
-  std::weak_ptr<SceneObject> Parent;
 
   //!
   //! @scene Scene ptr
@@ -76,6 +72,11 @@ public:
         Children(other ? other->Children
                        : std::vector<std::shared_ptr<SceneObject>>()) {}
   virtual ~SceneObject() = default;
+  
+  virtual std::weak_ptr<SceneObject> GetParent() const
+  {
+    return Parent;
+  }
   virtual void SetParent(const std::shared_ptr<SceneObject> &parent);
   virtual CameraList FromJson(const JsonFileBase &jsbase,
                               const std::shared_ptr<Scene> &owner,
@@ -83,8 +84,9 @@ public:
   static std::shared_ptr<SceneObject>
   CreateFromJson(const JsonFileBase &js, const std::shared_ptr<Scene> &owner,
                  const std::shared_ptr<SceneObject> &parent, CameraList &cameras);
-  std::shared_ptr<Scene> GetRootScene();
+  virtual std::shared_ptr<Scene> GetRootScene();
   static std::shared_ptr<Scene> OwnerOf(const std::shared_ptr<SceneObject> &so);
+  
   void SetOwner(const std::shared_ptr<Scene> &owner);
   //!
   //! @brief Calls early setup on itself and then its children
@@ -137,7 +139,11 @@ public:
   //!
   
   bool isEnabled = true;
-  
+private:
+  //!
+  //! @Parent Ptr to parent sceneObject
+  //!
+  std::weak_ptr<SceneObject> Parent;
 };
    //!
    //! @brief One object's changes relative to the prefab file
@@ -239,7 +245,7 @@ public:
 
   //! 
   //! @return Whether the scene is root
-  bool IsRootScene() const { return Parent.expired(); }
+  virtual bool IsRootScene() const { return GetParent().expired(); }
 
   //! 
   //! @brief Instantiates scenes
@@ -307,7 +313,7 @@ public:
   //! @return Is Inside?
   bool isInside(std::shared_ptr<SceneObject> o)
   {
-    for (auto p = o; p; p = p->Parent.lock())
+    for (auto p = o; p; p = p->GetParent().lock())
       if (p.get() == this)
         return true;
     return false;
