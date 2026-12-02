@@ -971,7 +971,7 @@ namespace Engine
     return ok;
   }
 
-  void Scene::Instantiate(const std::shared_ptr<Object>& object,
+  std::shared_ptr<SceneObject> Scene::Instantiate(const std::shared_ptr<Object>& object,
                           const std::shared_ptr<SceneObject>& parent, bool asPrefab, bool saveable)
   {
     std::shared_ptr<SceneObject> so;
@@ -982,14 +982,16 @@ namespace Engine
     so->SetParent(p);
     so->scene = owner;
     so->saveable = saveable;
-    p->Children.push_back(so);
+    //p->Children.push_back(so);
     object->scene = owner;
     object->sceneobject = so;
     so->instance = object;
     object->UpdateWorldTransform();
+    so->_name = "New Object";
     so->EarlySetup();
     so->Setup();
     so->OnEnable();
+    return so;
   }
 
   void Scene::RemoveObject(const std::shared_ptr<SceneObject>& so)

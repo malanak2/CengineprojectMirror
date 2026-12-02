@@ -1,5 +1,6 @@
-cmake_minimum_required(VERSION 4.2)
-if (WIN32)
+cmake_minimum_required(VERSION 3.28)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+if (WIN32 AND NOT DEFINED VCPKG_TARGET_TRIPLET)
   add_compile_options("-fmacro-prefix-map=${CMAKE_SOURCE_DIR}/=")
   set(CMAKE_TOOLCHAIN_FILE "C:\\Users\\malan\\Documents\\vcpkg\\scripts\\buildsystems\\vcpkg.cmake" CACHE STRING "")
   set(VCPKG_TARGET_TRIPLET "x64-mingw-dynamic")
@@ -7,20 +8,32 @@ if (WIN32)
 
   include(C:\\Users\\malan\\Documents\\vcpkg\\scripts\\buildsystems\\vcpkg.cmake)
 
+endif ()
+
+set(VCPKG_APPLOCAL_DEPS ON)
+
+project(cengineeditor)
+
+
+if (WIN32)
+  add_compile_options("-fmacro-prefix-map=${CMAKE_SOURCE_DIR}/=")
   list(APPEND CMAKE_IGNORE_PATH "C:/msys64")
 endif ()
-project(cengineeditor)
 
 include(FetchContent)
 
-set(CMAKE_GENERATOR Ninja)
+set(FETCHCONTENT_UPDATES_DISCONNECTED ON)
+
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-set(DEBUG true CACHE STRING "Include debug code")
-set(UNIT_TESTING false CACHE STRING "Unit testing")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+
+set(DEBUG true CACHE STRING "Include debug code")
+set(UNIT_TESTING false CACHE STRING "Unit testing")
 
 if (DEBUG)
   add_compile_definitions(DEBUG=1)
@@ -53,7 +66,7 @@ endif ()
 FetchContent_Declare(
         imgui
         GIT_REPOSITORY https://github.com/ocornut/imgui.git
-        GIT_TAG docking
+        GIT_TAG 5635ee045a44345c42ab906d341018a3123568a6
         GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(imgui)
@@ -75,7 +88,7 @@ target_include_directories(imgui PUBLIC
 )
 target_link_libraries(imgui PUBLIC glfw)
 
-if (DEBUG)
+if (UNIT_TESTING)
   target_compile_definitions(imgui PUBLIC
           IMGUI_ENABLE_TEST_ENGINE
           IMGUI_TEST_ENGINE_ENABLE_COROUTINE_STDTHREAD_IMPL=1
@@ -108,7 +121,7 @@ if (WIN32)
   add_compile_options(-freflection)
 endif ()
 
-if (DEBUG)
+if (UNIT_TESTING)
   set(IMGUI_TE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Editor/External/imgui_test_engine/imgui_test_engine")
 
   file(GLOB IMGUI_TE_SOURCES CONFIGURE_DEPENDS "${IMGUI_TE_DIR}/*.cpp")

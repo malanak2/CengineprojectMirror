@@ -10,6 +10,7 @@
 #include "Engine/Engine.hpp"
 
 
+/*
 // No need to make allocations synchronous without Tracy enabled
 #ifdef TRACY_ENABLE
 void *operator new(std ::size_t count) {
@@ -22,6 +23,7 @@ void operator delete(void *ptr) noexcept {
   free(ptr);
 }
 #endif
+*/
 namespace Editor { void RegisterEditorScripts(); }
 int main() {
   Editor::ImGuiR::ImGuiRegistrar rg;

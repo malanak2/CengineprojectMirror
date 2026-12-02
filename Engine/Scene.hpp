@@ -263,7 +263,8 @@ public:
   //! @param Parent Its parent (root by default)
   //! @param asPrefab Whether it is a prefab (false by default)
   //! @param saveable Whether it is saveable (false by default)
-  void Instantiate(const std::shared_ptr<Object> &object,
+  //! @returns The scene object of the instantiated object
+  std::shared_ptr<SceneObject> Instantiate(const std::shared_ptr<Object> &object,
                    const std::shared_ptr<SceneObject> &Parent = {},
                    bool asPrefab = false, bool saveable = false);
 

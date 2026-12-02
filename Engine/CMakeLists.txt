@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 4.2)
 if(WIN32)
-add_compile_options("-fmacro-prefix-map=${CMAKE_SOURCE_DIR}/=")
-set(CMAKE_TOOLCHAIN_FILE "C:\\Users\\malan\\Documents\\vcpkg\\scripts\\buildsystems\\vcpkg.cmake" CACHE STRING "")
-set(VCPKG_TARGET_TRIPLET "x64-mingw-dynamic")
-set(VCPKG_APPLOCAL_DEPS ON)
+  add_compile_options("-fmacro-prefix-map=${CMAKE_SOURCE_DIR}/=")
+  set(CMAKE_TOOLCHAIN_FILE "C:\\Users\\malan\\Documents\\vcpkg\\scripts\\buildsystems\\vcpkg.cmake" CACHE STRING "")
+  set(VCPKG_TARGET_TRIPLET "x64-mingw-dynamic")
+  set(VCPKG_APPLOCAL_DEPS ON)
 
-list(APPEND CMAKE_IGNORE_PATH "C:/msys64")
+  list(APPEND CMAKE_IGNORE_PATH "C:/msys64")
 endif()
 project(cengine)
 include(FetchContent)
@@ -104,7 +104,6 @@ endif()
 add_subdirectory(Util)
 
 if (DEBUG)
-
   target_compile_definitions(cengine PUBLIC SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_DEBUG)
 endif()
 

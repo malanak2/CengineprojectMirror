@@ -50,7 +50,7 @@ void Editor::Testing::Setup() {
     auto object =
         Engine::Engine::instance->current_scene->FindObject("Rename test");
     ctx->ItemClick("TestingComponent");
-    IM_CHECK_NE(object->GetComponent<TestingComponent>(), nullptr);
+    IM_CHECK_NE(object->instance->GetComponent<TestingComponent>(), nullptr);
   };
 
   t = IM_REGISTER_TEST(engine, "tests-objects", "test-component-fields");
@@ -59,7 +59,7 @@ void Editor::Testing::Setup() {
     auto object =
         Engine::Engine::instance->current_scene->FindObject("Rename test");
     ctx->ItemOpen("TestingComponent");
-    auto comp = object->GetComponent<TestingComponent>();
+    auto comp = object->instance->GetComponent<TestingComponent>();
     ctx->ItemInputValue("**/testInt", 69);
     IM_CHECK_EQ(comp->testInt, 69);
     ctx->ItemInputValue("**/testString", "test");
@@ -73,7 +73,7 @@ void Editor::Testing::Setup() {
         Engine::Engine::instance->current_scene->FindObject("Rename test");
     ctx->ItemOpen("TestingComponent");
     ctx->ItemClick("Remove##TestingComponent");
-    IM_CHECK_EQ(object->GetComponent<TestingComponent>(), nullptr);
+    IM_CHECK_EQ(object->instance->GetComponent<TestingComponent>(), nullptr);
   };
 
   t = IM_REGISTER_TEST(engine, "tests-objects", "test-remove-object");
