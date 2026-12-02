@@ -20,7 +20,12 @@ find_package(nlohmann_json REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(assimp REQUIRED)
 
-FetchContent_Declare(inipp GIT_REPOSITORY https://github.com/Rookfighter/inifile-cpp.git)
+FetchContent_Declare(
+        inipp
+        GIT_REPOSITORY https://github.com/Rookfighter/inifile-cpp.git
+        GIT_TAG        7e49789411beba98ca2c98940c40f7ca7e4b23b5
+        GIT_SHALLOW    TRUE
+)
 FetchContent_MakeAvailable(inipp)
 
 include(${CMAKE_CURRENT_LIST_DIR}/../cmake/ScriptHeaders.cmake)
@@ -109,6 +114,4 @@ target_link_libraries(cengine PUBLIC  glfw inicpp::inicpp cengineutil OpenGL::GL
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   target_link_libraries(cengine PUBLIC stdc++exp)
 endif()
-if (PROFILE)
-  target_link_libraries(cengine PUBLIC Tracy::TracyClient)
-endif()
+target_link_libraries(cengine PUBLIC Tracy::TracyClient)

@@ -19,7 +19,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(DEBUG true CACHE STRING "Include debug code")
 set(UNIT_TESTING false CACHE STRING "Unit testing")
-set(PROFILE true)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
@@ -30,22 +29,20 @@ if (UNIT_TESTING)
   add_compile_definitions(UNIT_TESTING=1)
 endif ()
 
-if (PROFILE)
-  set(TRACY_ENABLE ON CACHE BOOL "" FORCE)
-  set(TRACY_ON_DEMAND ON CACHE BOOL "" FORCE) # Only captures when GUI is connected
-  set(TRACY_CALLSTACK 16)
-  if (NOT WIN32)
-    set(TRACY_LIBUNWIND_BACKTRACE ON)
-  endif ()
-  FetchContent_Declare(
-          tracy GIT_REPOSITORY https://github.com/wolfpld/tracy.git
-          GIT_TAG v0.15.0
-          GIT_SHALLOW TRUE
-          GIT_SUBMODULES ""
-          GIT_PROGRESS   TRUE
-  )
-  FetchContent_MakeAvailable(tracy)
+set(TRACY_ENABLE ON CACHE BOOL "" FORCE)
+set(TRACY_ON_DEMAND ON CACHE BOOL "" FORCE) # Only captures when GUI is connected
+set(TRACY_CALLSTACK 16)
+if (NOT WIN32)
+  set(TRACY_LIBUNWIND_BACKTRACE ON)
 endif ()
+FetchContent_Declare(
+        tracy GIT_REPOSITORY https://github.com/wolfpld/tracy.git
+        GIT_TAG v0.15.0
+        GIT_SHALLOW TRUE
+        GIT_SUBMODULES ""
+        GIT_PROGRESS   TRUE
+)
+FetchContent_MakeAvailable(tracy)
 
 find_package(spdlog CONFIG REQUIRED)
 find_package(glfw3 CONFIG QUIET)
@@ -170,7 +167,4 @@ target_include_directories(cengineeditor PUBLIC Editor)
 target_include_directories(cengineeditor PRIVATE ${CMAKE_BINARY_DIR}/Generated)
 add_subdirectory(Engine)
 target_compile_options(cengineeditor PUBLIC -freflection)
-target_link_libraries(cengineeditor PRIVATE cengine spdlog::spdlog imgui::imgui implot::implot)
-if (PROFILE)
-  target_link_libraries(cengineeditor PRIVATE Tracy::TracyClient)
-endif ()
+target_link_libraries(cengineeditor PRIVATE cengine spdlog::spdlog imgui::imgui implot::implot Tracy::TracyClient)
