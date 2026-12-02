@@ -17,10 +17,8 @@ set(CMAKE_GENERATOR Ninja)
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-set(CMAKE_BUILD_TYPE Debug)
-set(DEBUG true)
-set(UNIT_TESTING false)
-set(EDITOR true)
+set(DEBUG true CACHE STRING "Include debug code")
+set(UNIT_TESTING false CACHE STRING "Unit testing")
 set(PROFILE true)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -30,9 +28,6 @@ if (DEBUG)
 endif ()
 if (UNIT_TESTING)
   add_compile_definitions(UNIT_TESTING=1)
-endif ()
-if (EDITOR)
-  add_compile_definitions(EDITOR=1)
 endif ()
 
 if (PROFILE)
@@ -44,8 +39,10 @@ if (PROFILE)
   endif ()
   FetchContent_Declare(
           tracy GIT_REPOSITORY https://github.com/wolfpld/tracy.git
-          GIT_TAG master
+          GIT_TAG v0.15.0
           GIT_SHALLOW TRUE
+          GIT_SUBMODULES ""
+          GIT_PROGRESS   TRUE
   )
   FetchContent_MakeAvailable(tracy)
 endif ()
@@ -88,11 +85,10 @@ if (DEBUG)
   )
 endif ()
 
-# --- Build ImPlot from source against our ImGui target ---
 FetchContent_Declare(
         implot
         GIT_REPOSITORY https://github.com/epezent/implot.git
-        GIT_TAG master
+        GIT_TAG v1.1
         GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(implot)
