@@ -40,7 +40,7 @@ void Engine::Engine::Init() {
   auto config = Config::inst;
 
   if (Graphics::Main::Init(config) != 0) {
-    SPDLOG_LOGGER_ERROR(logger,
+    SPDLOG_LOGGER_CRITICAL(logger,
                         "Failed to initialize Graphics::Main::instance!");
     throw std::logic_error("Failed to initialize Graphics::Main::instance!");
   }

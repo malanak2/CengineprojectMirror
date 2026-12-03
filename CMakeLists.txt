@@ -178,6 +178,46 @@ endif ()
 
 target_include_directories(cengineeditor PUBLIC Editor)
 target_include_directories(cengineeditor PRIVATE ${CMAKE_BINARY_DIR}/Generated)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
+if (UNIX AND NOT APPLE)
+  # Binaries and libs search their own directory, not the build tree
+  set(CMAKE_BUILD_WITH_INSTALL_RPATH ON)
+  set(CMAKE_INSTALL_RPATH "$ORIGIN")
+endif ()
 add_subdirectory(Engine)
 target_compile_options(cengineeditor PUBLIC -freflection)
 target_link_libraries(cengineeditor PRIVATE cengine spdlog::spdlog imgui::imgui implot::implot Tracy::TracyClient)
+
+install(TARGETS cengineeditor cengine cengineutil
+        RUNTIME DESTINATION .
+        LIBRARY DESTINATION .)
+
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/resources DESTINATION .)
+
+if (UNIX AND NOT APPLE)
+  install(CODE [==[
+    file(GET_RUNTIME_DEPENDENCIES
+      EXECUTABLES $<TARGET_FILE:cengineeditor>
+      LIBRARIES $<TARGET_FILE:cengine> $<TARGET_FILE:cengineutil>
+      RESOLVED_DEPENDENCIES_VAR _resolved
+      UNRESOLVED_DEPENDENCIES_VAR _unresolved
+      PRE_EXCLUDE_REGEXES
+        [=[^libc\.so]=] [=[^libm\.so]=] [=[^libdl\.so]=]
+        [=[^libpthread\.so]=] [=[^librt\.so]=] [=[^ld-linux]=]
+        [=[^libGL]=] [=[^libOpenGL]=] [=[^libEGL]=]
+        [=[^libX]=] [=[^libxcb]=] [=[^libXau]=] [=[^libXdmcp]=]
+    )
+    foreach(_lib IN LISTS _resolved)
+      file(INSTALL
+        DESTINATION "${CMAKE_INSTALL_PREFIX}"
+        TYPE SHARED_LIBRARY
+        FOLLOW_SYMLINK_CHAIN
+        FILES "${_lib}")
+    endforeach()
+    if (_unresolved)
+      message(WARNING "Unresolved runtime dependencies: ${_unresolved}")
+    endif ()
+  ]==])
+endif ()

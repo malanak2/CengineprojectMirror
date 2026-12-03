@@ -137,7 +137,7 @@ int Main::Init(const std::shared_ptr<Config> &config) {
       Config::inst->graphics->texturePath + "/fallback.json");
   if (FallbackTexture->texture == -1) {
     CHECK_GL_ERROR();
-    SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER, "Failed to load fallback texture.");
+    SPDLOG_LOGGER_CRITICAL(ENGINE_UTIL_LOGGER, "Failed to load fallback texture.");
     return 1;
   }
   SPDLOG_LOGGER_DEBUG(ENGINE_UTIL_LOGGER, "Loaded fallback texture to {}",
@@ -146,7 +146,6 @@ int Main::Init(const std::shared_ptr<Config> &config) {
   glfwSetKeyCallback(instance->window, func);
   // Load fallback Texture
   CHECK_GL_ERROR();
-  // TODO: Remove
   return 0;
 }
 
