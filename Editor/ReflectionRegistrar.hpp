@@ -120,6 +120,19 @@ class ReflectionRegistrar
         ImGui::TextDisabled("%s: (null)", label);
       }
     }
+    else if constexpr (std::is_same_v<F, float*>)
+    {
+      float* val = v;
+      if (val ==nullptr)
+      {
+        ImGui::Text("%s: (null)", label);
+      } else
+      {
+        float va = *val;
+        va /= 1000;
+        ImGui::InputFloat(label, &va);
+      }
+    }
     else
       ImGui::TextDisabled("%s: unsupported type", label);
   }
@@ -208,7 +221,7 @@ public:
     std::is_same_v<F, double> || std::is_same_v<F, int> ||
     std::is_same_v<F, std::string> || std::is_same_v<F, glm::vec2> ||
     std::is_same_v<F, glm::vec3> || std::is_same_v<F, glm::vec4> ||
-    std::is_same_v<F, glm::quat> || std::is_same_v<F, std::string*> || std::is_same_v<F, std::weak_ptr<std::string>>;
+    std::is_same_v<F, glm::quat> || std::is_same_v<F, std::string*> || std::is_same_v<F, std::weak_ptr<std::string>> || std::is_same_v<F, float*>;
 
   static consteval bool HasAnno(std::meta::info m, std::meta::info a)
   {

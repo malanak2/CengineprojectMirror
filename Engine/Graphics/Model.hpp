@@ -400,6 +400,7 @@ namespace Engine
       bool HasOnInterrupt() const { return onInterrupt ? true : false; }
       bool HasOnFinish() const { return onFinish ? true : false; }
 
+      float m_CurrentTime;
     private:
       void CalculateBoneTransformInternal(
         const AssimpNodeData* node, const glm::mat4& parentTransform,
@@ -411,7 +412,6 @@ namespace Engine
 
       std::vector<glm::mat4> m_FinalBoneMatrices;
       std::shared_ptr<Animation> m_CurrentAnimation;
-      float m_CurrentTime;
       float m_DeltaTime;
       std::vector<SocketAttachment> m_Sockets;
       std::unordered_map<std::string, glm::mat4> m_GlobalNodeTransforms;

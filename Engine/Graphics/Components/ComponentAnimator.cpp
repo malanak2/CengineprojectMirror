@@ -47,6 +47,7 @@ void Engine::Graphics::ComponentAnimator::Update() {
 void Engine::Graphics::ComponentAnimator::EarlySetup() {
   ZoneScoped;
   auto obj = object.lock();
+  time = &animator->m_CurrentTime;
   if (!obj)
     return;
   auto renderable = obj->GetComponent<Engine::Graphics::ComponentRenderable>();

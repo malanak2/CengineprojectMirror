@@ -8,6 +8,26 @@ namespace Editor
 {
   class HolderScene : public Engine::Scene
   {
+  public:
+    static std::shared_ptr<Scene> Load(std::string path)
+    {
+      auto s = std::make_shared<HolderScene>();
+      auto self = s->SelfScene();
+      s->scene = self;
+      s->instance = std::make_shared<Engine::Object>(self);
+      s->_name = "New Scene";
+      s->instance->sceneobject = self;
+      s->path = std::move(path);
+      try {
+        auto cams = s->LoadFromFile();
+        s->ResolveName();
+        s->FinalizeCameras(cams);
+        return s;
+      } catch (std::exception &e)
+      {
+        return nullptr;
+      }
+    }
     std::shared_ptr<Scene> GetRootScene() override
     {
       return std::static_pointer_cast<Scene>(this->shared_from_this());
@@ -16,6 +36,8 @@ namespace Editor
     {
       return std::weak_ptr<SceneObject>();
     }
+    
+    
     void Update() override {}
     void OnEnable() override {}
     void OnDisable(bool ignoreState) override {}
@@ -23,6 +45,62 @@ namespace Editor
     void Setup() override {}
     void End() override {}
     void LateEnd() override {}
+    
+    
+    void SUpdate()
+    {
+      Scene::Update();
+    }
+    void SOnEnable()
+    {
+      Scene::OnEnable();
+    }
+    void SOnDisable(bool ignoreState = true)
+    {
+      Scene::OnDisable(ignoreState);
+    }
+    
+    void SEarlySetup()
+    {
+      Scene::EarlySetup();
+    }
+    void SSetup()
+    {
+      Scene::Setup();
+    }
+    void SEnd()
+    {
+      Scene::End();
+    }
+    void SLateEnd()
+    {
+      Scene::LateEnd();
+    }
+    std::shared_ptr<Scene> SGetRootScene()
+    {
+      return Scene::GetRootScene();
+    }
+    Engine::JsonFileBase ToJson() override
+    {
+      if (Parent.lock())
+        return ReferenceToJson();
+      return FileToJson();
+    }
+    static std::shared_ptr<HolderScene> CreateFromJson(
+    const Engine::JsonFileBase& js,
+    const std::shared_ptr<Engine::Scene>& owner,
+    const std::shared_ptr<Engine::SceneObject>& parent,
+    Engine::CameraList& cams)
+    {
+      auto s = std::make_shared<HolderScene>();
+      auto self = s->SelfScene();
+      s->scene = self;
+      s->instance = std::make_shared<Engine::Object>(self);
+      s->instance->sceneobject = self;
+      s->_name = "New Scene";
+      cams = s->FromJson(js, owner, parent);
+      return s;
+    }
   };
   class [[=Engine::Attr::Script{}]] ComponentUserScene : public Engine::IComponent
   {
@@ -82,17 +160,16 @@ namespace Editor
       }
       auto js = sceneHolder->ToJson();
       Engine::CameraList cams;
-      scenePlayHolder = std::static_pointer_cast<Engine::Scene>(HolderScene::CreateFromJson(
+      scenePlayHolder = std::static_pointer_cast<HolderScene>(HolderScene::CreateFromJson(
         js, object.lock()->sceneobject.lock()->GetRootScene(), object.lock()->sceneobject.lock(), cams));
-      object.lock()->sceneobject.lock()->Children.push_back(scenePlayHolder);
       scenePlayHolder->saveable = false;
       // We manage this from here, so it would kinda be not great if the engine did that it is supposed to do
       scenePlayHolder->isEnabled = false;
       scenePlayHolder->_name = "User scene play mode holder";
-      sceneHolder->OnDisable();
-      scenePlayHolder->EarlySetup();
-      scenePlayHolder->Setup();
-      scenePlayHolder->OnEnable();
+      sceneHolder->SOnDisable();
+      scenePlayHolder->SEarlySetup();
+      scenePlayHolder->SSetup();
+      scenePlayHolder->SOnEnable();
       isPlaying = true;
       isPaused = false;
       Engine::Engine::isSimulationEnabled = true;
@@ -129,11 +206,14 @@ namespace Editor
         SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Tried to stop when not in play mode");
         return;
       }
+      scenePlayHolder->SOnDisable();
+      scenePlayHolder->SEnd();
+      scenePlayHolder->SLateEnd();
       object.lock()->scene.lock()->RemoveObjectCascade(scenePlayHolder);
 
       scenePlayHolder = nullptr;
       Engine::Engine::isSimulationEnabled = false;
-      sceneHolder->OnEnable();
+      sceneHolder->SOnEnable();
       isPlaying = false;
     }
     bool CanLoad() const
@@ -154,7 +234,7 @@ namespace Editor
         SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Cannot load when loaded");
         return;
       }
-      sceneHolder = HolderScene::Load(path);
+      sceneHolder = std::static_pointer_cast<HolderScene>(HolderScene::Load(path));
       if (sceneHolder == nullptr)
       {
         SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Tried to load scene, but nullptr");
@@ -166,9 +246,9 @@ namespace Editor
       sceneHolder->saveable = false;
       sceneHolder->_name = "User scene holder";
       sceneHolder->isEnabled = false;
-      sceneHolder->EarlySetup();
-      sceneHolder->Setup();
-      sceneHolder->OnEnable();
+      sceneHolder->SEarlySetup();
+      sceneHolder->SSetup();
+      sceneHolder->SOnEnable();
       isLoaded = true;
     }
     bool CanUnload() const
@@ -188,9 +268,9 @@ namespace Editor
         SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Cannot unload when not loaded");
         return;
       }
-      sceneHolder->End();
-      sceneHolder->LateEnd();
-      auto root = sceneHolder->GetRootScene();
+      sceneHolder->SEnd();
+      sceneHolder->SLateEnd();
+      auto root = sceneHolder->SGetRootScene();
       std::erase_if(root->cameras, [&](const auto& cam)
       {
         auto o = cam->object.lock();
@@ -215,8 +295,8 @@ namespace Editor
     std::string path;
 
   private:
-    std::shared_ptr<Engine::Scene> sceneHolder;
+    std::shared_ptr<HolderScene> sceneHolder;
     bool hasDisabled = false;
-    std::shared_ptr<Engine::Scene> scenePlayHolder;
+    std::shared_ptr<HolderScene> scenePlayHolder;
   };
 }

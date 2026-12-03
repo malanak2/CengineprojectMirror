@@ -49,6 +49,8 @@ public:
   void SetAnimationType(AnimType t) {animator->SetAnimationType(t);}
   
   static std::map<std::string, ComponentAnimator> cache;
+  
+  [[=Attr::Editor{}]][[=Attr::ReadOnly{}]] float* time;
 private:
   std::shared_ptr<Animator> animator = std::make_shared<Animator>(nullptr);
   std::vector<glm::mat4> m_DefaultBoneMatrices;

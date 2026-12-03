@@ -139,7 +139,7 @@ public:
   //!
   
   bool isEnabled = true;
-private:
+protected:
   //!
   //! @Parent Ptr to parent sceneObject
   //!
@@ -320,7 +320,7 @@ public:
     return false;
   }
   
-private:
+protected:
   void Init();
   CameraList LoadFromFile();
   bool WouldCycle() const;
