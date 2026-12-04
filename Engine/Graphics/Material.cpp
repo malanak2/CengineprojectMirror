@@ -109,24 +109,6 @@ void Material::SetupMaterial() const {
   program->Setup();
 }
 
-std::string UniformSignature(const ComponentRenderable &r) {
-  std::string sig;
-  for (const auto &[key, val] : r._uniforms) {
-    if (key == "camera" || key == "translate")
-      continue;
-    sig += key;
-    sig += '\0';
-    if (auto v = std::dynamic_pointer_cast<UniformFloatVector>(val)) {
-      sig.append(reinterpret_cast<const char *>(v->data.data()),
-                 v->data.size() * sizeof(float));
-    } else {
-      auto addr = reinterpret_cast<std::uintptr_t>(val.get());
-      sig.append(reinterpret_cast<const char *>(&addr), sizeof(addr));
-    }
-    sig += '\0';
-  }
-  return sig;
-}
 void Material::RenderObjects() {
   ZoneScopedN("Material::RenderObjects");
   TracyGpuZone("Material::RenderObjects");
@@ -171,8 +153,6 @@ void Material::RenderObjects() {
     }
   }
 
-  using BatchKey = std::tuple<std::shared_ptr<Model>, std::vector<bool>,
-                              std::string, const void *>;
   std::map<BatchKey, std::vector<std::shared_ptr<ComponentRenderable>>> batches;
   {
     ZoneScopedN("BatchingObjects");
@@ -191,24 +171,33 @@ void Material::RenderObjects() {
           if (auto bb = obj->GetComponent<Physics::ComponentBoundingBox>()) {
             if (auto obb = bb->GetOBB()) {
               if (frustum.Intersects(obb)) {
+                // TODO:
+                /*
                 batches[BatchKey{element->model, element->GetEnabledMeshes(),
                                  UniformSignature(*element), animatorKey}]
                     .push_back(element);
                 continue;
+                */
               }
             }
           } else {
             // TODO: Detect non-bounding box objects (Add bounding box trigger?
             // idk)
+            // TODO:
+            /*
             batches[BatchKey{element->model, element->GetEnabledMeshes(),
                              UniformSignature(*element), animatorKey}]
                 .push_back(element);
+                */
           }
         }
       } else {
+        // TODO:
+        /*
         batches[BatchKey{element->model, element->GetEnabledMeshes(),
                          UniformSignature(*element), animatorKey}]
             .push_back(element);
+            */
       }
     }
   }
@@ -243,13 +232,15 @@ void Material::RenderObjects() {
     {
       ZoneScopedN("UploadUniforms");
       TracyGpuZone("UploadUniforms");
+      // TODO: Proper
+      /*
       for (auto &[key, val] : instances[0]->_uniforms) {
         if (key == "camera" || key == "translate")
           continue;
         if (program->uniforms.contains(key)) {
           val->Use(program->GetUniformOffset(key, this->uses_camera));
         }
-      }
+      }*/
     }
 
     {

@@ -32,7 +32,9 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(MaterialJson, name, shaders, uniforms,
                                    texture_path, uses_camera, uses_animations)
 class ComponentRenderable;
 
-//!
+#define BatchKey std::tuple<std::shared_ptr<Model>, std::vector<bool>,\
+                              std::string, const void *>
+  //!
 //! @brief Class for handling materials + cache
 //!
 class Material {

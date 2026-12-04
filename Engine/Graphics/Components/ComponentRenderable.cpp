@@ -13,16 +13,14 @@
 using namespace Engine::Graphics;
 
 ComponentRenderable::ComponentRenderable(std::string model_path,
-                                         std::string material_path,
                                          std::shared_ptr<Object> object) {
   ZoneScoped;
   this->object = object;
-  FromData(model_path, material_path, {});
+  FromData(model_path, {});
 }
 
 void ComponentRenderable::FromData(
-    std::string model_path, std::string material_path,
-    std::map<std::string, std::shared_ptr<IUniform>> uniforms,
+    std::string model_path,
     std::vector<std::string> disabled_meshes) {
   ZoneScoped;
   const bool wasRegistered = !registeredMaterial.expired();
@@ -31,17 +29,15 @@ void ComponentRenderable::FromData(
   _model_path.reserve(100);
   model = Model::Create(model_path);
 
-  _material_path = material_path;
-  _material_path.reserve(100);
-  material = Material::Create(material_path);
+  material = Material::Create(GetMaterialPath());
   this->disabled_meshes = disabled_meshes;
 
   auto logger = spdlog::get("console");
   if (!material || !material->usable) {
-    SPDLOG_LOGGER_ERROR(logger, "Failed to load material at {}", material_path);
+    SPDLOG_LOGGER_ERROR(logger, "Failed to load material at {}", GetMaterialPath());
     return;
   }
-  
+  /*
     auto unis = &material->program->uniforms;
 #ifdef DEBUG
   for (auto &[key, val] : *unis) {
@@ -75,6 +71,7 @@ void ComponentRenderable::FromData(
     }
   }
   this->_uniforms = uniforms;
+  */
   if (wasRegistered)
     RegisterWithMaterial();
 }
@@ -124,8 +121,6 @@ json ComponentRenderable::ToJson() const {
   JsonFileBase jb;
   RenderableDataJson j;
   j.model_path = _model_path;
-  j.material_path = _material_path;
-  j.uniforms = this->_uniforms;
   j.disabled_meshes = this->disabled_meshes;
   jb.object_type = ObjectType::Component;
   jb.data = j;
@@ -166,8 +161,8 @@ ComponentRenderable::Create(json &js, std::shared_ptr<Object> object) {
   std::shared_ptr<ComponentRenderable> cr =
       std::make_shared<ComponentRenderable>();
   cr->SetObject(object);
-  cr->FromData(json_inst.model_path, json_inst.material_path,
-               json_inst.uniforms, json_inst.disabled_meshes);
+  cr->FromData(json_inst.model_path,
+                json_inst.disabled_meshes);
 
   return cr;
 };
@@ -183,10 +178,16 @@ void ComponentRenderable::FromJson(json &js) {
   }
   RenderableDataJson json_inst;
   json_inst = js["data"];
-  FromData(json_inst.model_path, json_inst.material_path, json_inst.uniforms,
+  FromData(json_inst.model_path,
            json_inst.disabled_meshes);
 }
 
 ComponentRenderable::ComponentRenderable(json &js) { FromJson(js); }
+
+std::vector<Uniform> UniformBuilder::Build()
+{
+  auto key = BatchKey{};
+  return uniforms;
+}
 
 ComponentRenderable::ComponentRenderable() {}
