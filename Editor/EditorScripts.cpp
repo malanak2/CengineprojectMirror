@@ -8,6 +8,7 @@ namespace Editor {
 
   void RegisterEditorScripts() {
     Engine::Main::ScriptSystem::instance->scan_scope<kEditorScope>();
+    
 
     auto& reg = ReflectionRegistrar::Get();
     reg.RegisterReflectedScope<Engine::Main::kEngineScope>();

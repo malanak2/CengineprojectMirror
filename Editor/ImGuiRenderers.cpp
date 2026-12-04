@@ -96,6 +96,29 @@ void ImGuiComponentRenderer::Register(
   }
   funcs.insert({type, func});
 }
+  static void DrawRenderablePanel(
+    const std::shared_ptr<Engine::Graphics::ComponentRenderable> &component) {
+  ImGui::TextDisabled("Model: %s", component->GetModelPath().c_str());
+  ImGui::TextDisabled("Material: %s", component->GetMaterialPath().c_str());
+
+  if (component->model && ImGui::CollapsingHeader("Sub-Meshes")) {
+    std::set<std::string> seenNames;
+    const auto &mList = component->model->GetMeshes();
+    for (size_t i = 0; i < mList.size(); ++i) {
+      const std::string &meshName = mList[i].name;
+      if (!meshName.empty() && seenNames.contains(meshName))
+        continue;
+      if (!meshName.empty())
+        seenNames.insert(meshName);
+      std::string label =
+          meshName.empty() ? ("Mesh " + std::to_string(i)) : meshName;
+      label += "##" + std::to_string(i);
+      bool enabled = component->IsMeshEnabled(meshName);
+      if (ImGui::Checkbox(label.c_str(), &enabled))
+        component->SetMeshEnabled(meshName, enabled);
+    }
+  }
+}
 void ImGuiComponentRenderer::Render(
     const std::shared_ptr<Engine::IComponent> &uni) {
   ZoneScoped;
@@ -109,6 +132,11 @@ void ImGuiComponentRenderer::Render(
     it->second(uni);
     drawn = true;
   }
+  if (auto r =
+          std::dynamic_pointer_cast<Engine::Graphics::ComponentRenderable>(uni)) {
+    DrawRenderablePanel(r);
+    drawn = true;
+          }
   if (!drawn) {
     SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Typeid {} not registered", t);
   }
@@ -116,37 +144,6 @@ void ImGuiComponentRenderer::Render(
 
 void ImGuiComponentRenderer::Init() {
   ZoneScoped;
-  IMGUI_REGISTER_COMPONENT(Engine::Graphics::ComponentRenderable, {
-    ImGui::InputText("Model path", &component->_model_path[0], 100);
-    ImGui::InputText("Material path", &component->_material_path[0], 100);
-
-    if (ImGui::CollapsingHeader("Uniforms")) {
-      for (auto &[key, val] : component->_uniforms) {
-        ImGuiUniformRenderer::instance->Render(val);
-      }
-    }
-
-    if (component->model && ImGui::CollapsingHeader("Sub-Meshes")) {
-      std::set<std::string> seenNames;
-      const auto &mList = component->model->GetMeshes();
-      for (size_t i = 0; i < mList.size(); ++i) {
-        const std::string &meshName = mList[i].name;
-        if (!meshName.empty() && seenNames.contains(meshName)) {
-          continue;
-        }
-        if (!meshName.empty()) {
-          seenNames.insert(meshName);
-        }
-        std::string label =
-            meshName.empty() ? ("Mesh " + std::to_string(i)) : meshName;
-        label += "##" + std::to_string(i);
-        bool enabled = component->IsMeshEnabled(meshName);
-        if (ImGui::Checkbox(label.c_str(), &enabled)) {
-          component->SetMeshEnabled(meshName, enabled);
-        }
-      }
-    }
-  });
   IMGUI_REGISTER_COMPONENT(Engine::InvalidComponent,
                            { ImGui::Text("Invalid Component"); })
 

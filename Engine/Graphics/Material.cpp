@@ -30,6 +30,17 @@ namespace Engine::Graphics {
 
 using json = nlohmann::json;
 
+  static std::string UniformSignature(const std::vector<Uniform> &uniforms) {
+    std::string sig;
+    for (const auto &u : uniforms) {
+      sig.append(reinterpret_cast<const char *>(&u.offset), sizeof(u.offset));
+      sig.append(reinterpret_cast<const char *>(&u.size), sizeof(u.size));
+      if (u.data)
+        sig.append(static_cast<const char *>(u.data.get()), u.size);
+    }
+    return sig;
+  }
+  
 Material::Material() { throw std::logic_error("Function not implemented"); }
 bool Material::ran_from_create = false;
 Material::Material(std::string path) {
@@ -152,10 +163,26 @@ void Material::RenderObjects() {
       }
     }
   }
-
-  std::map<BatchKey, std::vector<std::shared_ptr<ComponentRenderable>>> batches;
+ 
+  struct Batch {
+    std::vector<std::shared_ptr<ComponentRenderable>> instances;
+    std::vector<Uniform> uniforms; 
+  };
+  std::map<BatchKey, Batch> batches;
   {
     ZoneScopedN("BatchingObjects");
+    auto addToBatch = [&](const std::shared_ptr<ComponentRenderable> &element,
+                          const void *animatorKey) {
+      // Called once per renderable per frame; result is reused for upload
+      auto uniforms = element->CollectUniforms();
+      BatchKey key{element->model, element->GetEnabledMeshes(),
+                   UniformSignature(uniforms), animatorKey};
+      auto &batch = batches[key];
+      if (batch.instances.empty())
+        batch.uniforms = std::move(uniforms);
+      batch.instances.push_back(element);
+    };
+
     for (auto &element : this->renderableObjects) {
       if (!element || !element->model)
         continue;
@@ -164,45 +191,24 @@ void Material::RenderObjects() {
         if (auto obj = element->object.lock())
           animatorKey = obj->GetComponent<ComponentAnimator>().get();
       }
-      // If uses frustum, only insert if in said frustum, otherwise dont (unless
-      // doesnt have bounding box ig)
       if (useFrustum) {
         if (auto obj = element->object.lock()) {
-          if (auto bb = obj->GetComponent<Physics::ComponentBoundingBox>()) {
-            if (auto obb = bb->GetOBB()) {
-              if (frustum.Intersects(obb)) {
-                // TODO:
-                /*
-                batches[BatchKey{element->model, element->GetEnabledMeshes(),
-                                 UniformSignature(*element), animatorKey}]
-                    .push_back(element);
-                continue;
-                */
-              }
-            }
-          } else {
-            // TODO: Detect non-bounding box objects (Add bounding box trigger?
-            // idk)
-            // TODO:
-            /*
-            batches[BatchKey{element->model, element->GetEnabledMeshes(),
-                             UniformSignature(*element), animatorKey}]
-                .push_back(element);
-                */
+          auto bb = obj->GetComponent<Physics::ComponentBoundingBox>();
+          if (!bb) {
+            addToBatch(element, animatorKey); // no bounding box: always draw
+          } else if (auto obb = bb->GetOBB()) {
+            if (frustum.Intersects(obb))
+              addToBatch(element, animatorKey);
           }
         }
       } else {
-        // TODO:
-        /*
-        batches[BatchKey{element->model, element->GetEnabledMeshes(),
-                         UniformSignature(*element), animatorKey}]
-            .push_back(element);
-            */
+        addToBatch(element, animatorKey);
       }
     }
   }
 
-  for (auto &[batchKey, instances] : batches) {
+  for (auto &[batchKey, batch] : batches) {
+    auto &instances = batch.instances;
     const auto &model = std::get<0>(batchKey);
     const std::vector<bool> &enabledMeshes = std::get<1>(batchKey);
     ZoneScopedN("ModelBatch");
@@ -228,19 +234,27 @@ void Material::RenderObjects() {
       }
       transforms.push_back(transform);
     }
-
     {
       ZoneScopedN("UploadUniforms");
       TracyGpuZone("UploadUniforms");
-      // TODO: Proper
-      /*
-      for (auto &[key, val] : instances[0]->_uniforms) {
-        if (key == "camera" || key == "translate")
+      // Offsets in Uniform are relative to the end of the camera block
+      const unsigned int base = uses_camera ? 128u : 0u;
+      glBindBuffer(GL_UNIFORM_BUFFER, program->GetUBO());
+      for (const auto &u : batch.uniforms) {
+        if (!u.data)
           continue;
-        if (program->uniforms.contains(key)) {
-          val->Use(program->GetUniformOffset(key, this->uses_camera));
+        if (base + u.offset + u.size > program->GetUBOSize()) {
+          SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER,
+                              "Uniform at offset {} (size {}) overflows UBO of "
+                              "material {} (size {})",
+                              u.offset, u.size, path, program->GetUBOSize());
+          continue;
         }
-      }*/
+        glBufferSubData(GL_UNIFORM_BUFFER, base + u.offset, u.size,
+                        u.data.get());
+      }
+      glBindBuffer(GL_UNIFORM_BUFFER, 0);
+      CHECK_GL_ERROR();
     }
 
     {

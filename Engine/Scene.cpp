@@ -380,6 +380,12 @@ namespace Engine
       SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER, "Failed to parse json scene at {} ({})", path, e.what());
       throw std::logic_error("Failed to parse json scene at " + path + " " + e.what());
     }
+    return LoadFromJson(js);
+  }
+
+  CameraList Scene::LoadFromJson(const json& js)
+  {
+    ZoneScoped;
     fileName.clear();
     auto self = SelfScene();
     CameraList cams;
@@ -388,7 +394,6 @@ namespace Engine
       this->Children.clear();
       if (js.is_object() && js.contains("objects"))
       {
-        // legacy format
         LegacySceneJson lj = js;
         this->default_camera = lj.default_camera;
         cams = LoadChildren(lj.objects, self);

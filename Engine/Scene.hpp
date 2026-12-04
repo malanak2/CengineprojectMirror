@@ -323,6 +323,7 @@ public:
 protected:
   void Init();
   CameraList LoadFromFile();
+  CameraList LoadFromJson(const json &js); 
   bool WouldCycle() const;
   void ApplyRootOverrides(const json &objectJson);
   JsonFileBase FileToJson();

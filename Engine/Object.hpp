@@ -218,10 +218,10 @@ public:
   //!
   //!
   template <typename T = IComponent> std::shared_ptr<T> GetComponent() {
-    std::string key(Main::ScriptSystem::instance->GetScript<T>()->name);
-    if (!_components.contains(key))
-      return nullptr;
-    return std::static_pointer_cast<T>(_components[key]);
+    for (auto &[key, comp] : _components)
+      if (auto c = std::dynamic_pointer_cast<T>(comp))
+        return c;
+    return nullptr;
   }
   //!
   //! @brief Return the component specified if present, otherwise nullptr

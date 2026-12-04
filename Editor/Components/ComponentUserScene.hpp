@@ -101,6 +101,27 @@ namespace Editor
       cams = s->FromJson(js, owner, parent);
       return s;
     }
+    Engine::JsonFileBase Snapshot()
+    {
+      return FileToJson();
+    }
+    static std::shared_ptr<HolderScene> CreateFromSnapshot(
+      const Engine::JsonFileBase& snapshot, const std::string& path,
+      const std::shared_ptr<Engine::SceneObject>& parent,
+      Engine::CameraList& cams)
+    {
+      auto s = std::make_shared<HolderScene>();
+      auto self = s->SelfScene();
+      s->scene = self;
+      s->instance = std::make_shared<Engine::Object>(self);
+      s->instance->sceneobject = self;
+      s->_name = "New Scene";
+      s->path = path;
+      s->SetParent(parent);
+      cams = s->LoadFromJson(json(snapshot));
+      s->ResolveName();
+      return s;
+    }
   };
   class [[=Engine::Attr::Script{}]] ComponentUserScene : public Engine::IComponent
   {
@@ -158,12 +179,21 @@ namespace Editor
         SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Cannot play when not loaded");
         return;
       }
-      auto js = sceneHolder->ToJson();
       Engine::CameraList cams;
-      scenePlayHolder = std::static_pointer_cast<HolderScene>(HolderScene::CreateFromJson(
-        js, object.lock()->sceneobject.lock()->GetRootScene(), object.lock()->sceneobject.lock(), cams));
+      try
+      {
+        auto snapshot = sceneHolder->Snapshot();
+        scenePlayHolder = HolderScene::CreateFromSnapshot(
+          snapshot, sceneHolder->path, object.lock()->sceneobject.lock(), cams);
+      }
+      catch (const std::exception& e)
+      {
+        SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER, "Failed to build play scene: {}", e.what());
+        scenePlayHolder = nullptr;
+        return;
+      }
       scenePlayHolder->saveable = false;
-      // We manage this from here, so it would kinda be not great if the engine did that it is supposed to do
+      // We manage this from here, so it would kinda be not great if the engine did what it is supposed to do
       scenePlayHolder->isEnabled = false;
       scenePlayHolder->_name = "User scene play mode holder";
       sceneHolder->SOnDisable();

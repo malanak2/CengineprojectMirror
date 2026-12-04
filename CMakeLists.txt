@@ -160,6 +160,7 @@ add_executable(cengineeditor
         Editor/Components/ComponentUserScene.hpp
         Editor/Components/ComponentUserScene.cpp
         Editor/EditorScripts.cpp
+        Editor/Components/Renderers/MagicianRenderer.hpp
 )
 
 if (DEBUG)

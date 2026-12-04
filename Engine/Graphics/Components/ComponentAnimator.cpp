@@ -51,8 +51,11 @@ void Engine::Graphics::ComponentAnimator::EarlySetup() {
   if (!obj)
     return;
   auto renderable = obj->GetComponent<Engine::Graphics::ComponentRenderable>();
-  if (renderable && renderable->model)
-    LoadAnimationsFromModel(renderable->_model_path, renderable->model);
+  if (renderable) {
+    renderable->EnsureLoaded(); // removes dependency on EarlySetup order
+    if (renderable->model)
+      LoadAnimationsFromModel(renderable->GetModelPath(), renderable->model);
+  }
 }
 
 void Engine::Graphics::ComponentAnimator::LoadAnimationsFromModel(

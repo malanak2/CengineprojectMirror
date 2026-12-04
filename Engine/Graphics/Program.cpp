@@ -75,6 +75,7 @@ Program::Program(std::vector<UniformJson> uniforms_json,
                        "Created buffer {} with pos {} and size {}",
                        uniform.name, uniform.bind_point, uniform.size);
   }
+  this->uboSize = total_size;
   if (texpath != "") {
     glActiveTexture(GL_TEXTURE1);
     tex = Texture::Create(texpath);

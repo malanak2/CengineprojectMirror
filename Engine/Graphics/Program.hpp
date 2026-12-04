@@ -40,8 +40,10 @@ public:
   unsigned int GetUniformOffset(const std::string &uniform, bool camera);
   void Setup();
   std::shared_ptr<Texture> tex = nullptr;
-
+  unsigned int GetUBO() const { return ubo; }
+  unsigned int GetUBOSize() const { return uboSize; }
 private:
   unsigned int ubo = 0;
+  unsigned int uboSize = 0;
 };
 } // namespace Engine::Graphics
