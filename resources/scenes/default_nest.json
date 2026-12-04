@@ -424,7 +424,7 @@
                     },
                     "object_type": "component"
                   },
-                  "name": "ComponentRenderable"
+                  "name": "MagicianRenderer"
                 }
               ],
               "follows_paused_execution": true,
@@ -559,7 +559,7 @@
                     },
                     "object_type": "component"
                   },
-                  "name": "ComponentRenderable"
+                  "name": "BackpackRenderer"
                 }
               ],
               "follows_paused_execution": true,
@@ -663,7 +663,7 @@
                     },
                     "object_type": "component"
                   },
-                  "name": "ComponentRenderable"
+                  "name": "AnimTestRenderer"
                 }
               ],
               "follows_paused_execution": true,
