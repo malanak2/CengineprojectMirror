@@ -323,7 +323,14 @@ namespace Editor
     [[=Engine::Attr::Editor{}]]
     [[=Engine::Attr::Serialize{}]]
     std::string path;
-
+    bool CanSave() const {
+      return isLoaded && !isPlaying;
+    }
+    [[=Engine::Attr::Editor{.isDisabled = ^^CanSave, .invertDisabled = true}]]
+    void Save() {
+      if (isLoaded && !isPlaying)
+        sceneHolder->Save(true);
+    }
   private:
     std::shared_ptr<HolderScene> sceneHolder;
     bool hasDisabled = false;

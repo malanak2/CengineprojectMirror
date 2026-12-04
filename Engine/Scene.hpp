@@ -285,9 +285,10 @@ public:
                       const std::shared_ptr<SceneObject> &parent) override;
   //!
   //! @brief Saves the scene to the disk
+  //! @param[in] ignoreSaveable If true, ignores the saveable parameter (mainly used for the @see ComponentUserScene )
   //!
   //! @return OK
-  bool Save();
+  bool Save(bool ignoreSaveable = false);
 
   //! 
   //! @brief Finds an object based on name

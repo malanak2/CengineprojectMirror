@@ -11,14 +11,15 @@ namespace Engine::Graphics
     REGISTER_CLASS(BasicComponentRenderer);
 
   public:
-    std::string GetMaterialPath() override { return "materials/basic.json"; }
-    std::string GetModelPath() override { return "models/cube.obj"; }
+    std::string GetMaterialPath() override { return material_path; }
+    std::string GetModelPath() override { return model_path; }
 
     std::vector<Uniform> CollectUniforms() override
     {
-      return UniformBuilder::Create()->Add(color)->Build();
+      return {};
     }
 
-    [[=Attr::Serialize{}]] [[=Attr::Editor{}]] glm::vec4 color{1, 1, 1, 1};
+    [[=Attr::Serialize{}]] [[=Attr::Editor{}]] std::string material_path;
+    [[=Attr::Serialize{}]] [[=Attr::Editor{}]] std::string model_path;
   };
 } // namespace Engine::Graphics

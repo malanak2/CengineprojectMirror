@@ -83,13 +83,23 @@ namespace Engine
 
   void SceneObject::SetOwner(const std::shared_ptr<Scene>& owner)
   {
-    if (dynamic_cast<Scene*>(this))
+    if (dynamic_cast<Scene*>(this) || !owner)
       return;
     scene = owner;
     if (instance)
       instance->scene = owner;
-    for (const auto& child : Children)
+    for (const auto& child : Children) {
+      if (!child) {
+        SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER, "Nullptr child while setting owner of {}", _name);
+        continue;
+      }
+      if (child == shared_from_this()) {
+        SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER, "Object {} contains itself in its children", _name);
+        continue;
+      }
       child->SetOwner(owner);
+
+    }
   }
 
   void SceneObject::OnDisable(bool ignoreState)
@@ -944,9 +954,9 @@ namespace Engine
     return true;
   }
 
-  bool Scene::Save()
+  bool Scene::Save( bool ignoreSaveAble)
   {
-    if (loadFailed || !saveable)
+    if (loadFailed || (!saveable && !ignoreSaveAble))
       return true;
     if (path.empty())
     {

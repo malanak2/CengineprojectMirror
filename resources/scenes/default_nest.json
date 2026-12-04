@@ -403,24 +403,14 @@
                 },
                 {
                   "data": {
+                    "color": [
+                      0.05999999865889549,
+                      1.0,
+                      0.0,
+                      1.0
+                    ],
                     "data": {
-                      "disabled_meshes": [],
-                      "material_path": "materials/basic.json",
-                      "model_path": "models/monkey_magician.obj",
-                      "uniforms": {
-                        "color": {
-                          "data": [
-                            0.060000061988830566,
-                            1.0,
-                            0.0,
-                            1.0
-                          ],
-                          "id": 7,
-                          "name": "color",
-                          "offset": 16,
-                          "type": "vector"
-                        }
-                      }
+                      "disabled_meshes": []
                     },
                     "object_type": "component"
                   },
@@ -467,6 +457,34 @@
                 "name": "",
                 "overrides": [],
                 "prefab_path": "resources/prefabs/test.json"
+              },
+              "object_type": "object"
+            },
+            {
+              "data": {
+                "children": [],
+                "data": {
+                  "data": null,
+                  "object_type": null
+                },
+                "isEnabled": true,
+                "name": "",
+                "overrides": [],
+                "prefab_path": "resources/prefabs/test.json"
+              },
+              "object_type": "object"
+            },
+            {
+              "data": {
+                "children": [],
+                "data": {
+                  "data": null,
+                  "object_type": null
+                },
+                "isEnabled": true,
+                "name": "",
+                "overrides": [],
+                "prefab_path": "resources/prefabs/Asdf.json"
               },
               "object_type": "object"
             },
@@ -539,27 +557,13 @@
                 {
                   "data": {
                     "data": {
-                      "disabled_meshes": [],
-                      "material_path": "materials/backpack.json",
-                      "model_path": "models/backpack/backpack.fbx",
-                      "uniforms": {
-                        "color": {
-                          "data": [
-                            0.060000061988830566,
-                            1.0,
-                            0.0,
-                            1.0
-                          ],
-                          "id": 12,
-                          "name": "color",
-                          "offset": 16,
-                          "type": "vector"
-                        }
-                      }
+                      "disabled_meshes": []
                     },
+                    "material_path": "materials/backpack.json",
+                    "model_path": "models/backpack/backpack.fbx",
                     "object_type": "component"
                   },
-                  "name": "BackpackRenderer"
+                  "name": "BasicComponentRenderer"
                 }
               ],
               "follows_paused_execution": true,
@@ -594,6 +598,19 @@
           "data": {
             "data": {
               "components": [
+                {
+                  "data": {
+                    "data": {
+                      "disabled_meshes": [
+                        "Plane_Material_001_0"
+                      ]
+                    },
+                    "material_path": "materials/anim_model.json",
+                    "model_path": "models/animtest/scene.gltf",
+                    "object_type": "component"
+                  },
+                  "name": "BasicComponentRenderer"
+                },
                 {
                   "data": {
                     "current_animation": "01_Sphere_bot_Roll",
@@ -650,20 +667,6 @@
                     ]
                   },
                   "name": "ComponentPhysics"
-                },
-                {
-                  "data": {
-                    "data": {
-                      "disabled_meshes": [
-                        "Plane_Material_001_0"
-                      ],
-                      "material_path": "materials/anim_model.json",
-                      "model_path": "models/animtest/scene.gltf",
-                      "uniforms": {}
-                    },
-                    "object_type": "component"
-                  },
-                  "name": "AnimTestRenderer"
                 }
               ],
               "follows_paused_execution": true,
@@ -696,7 +699,7 @@
     "data": {
       "data": {
         "components": [],
-        "follows_paused_execution": true,
+        "follows_paused_execution": false,
         "inherit_parent_rotation": false,
         "position": [
           0.0,
@@ -719,7 +722,7 @@
     },
     "default_camera": "Camera",
     "isEnabled": true,
-    "name": "scena"
+    "name": "User scene holder"
   },
   "object_type": "scene"
 }
