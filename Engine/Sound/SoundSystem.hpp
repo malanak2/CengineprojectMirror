@@ -80,7 +80,6 @@ public:
   static void PlaySound(std::shared_ptr<Sound> sound);
 
   std::shared_ptr<ma_engine> engine;
-  // Todo: correct type?
   std::map<std::string, std::shared_ptr<Sound>> sound_cache = {};
   std::map<std::string, std::shared_ptr<Group>> group_cache = {};
   };
