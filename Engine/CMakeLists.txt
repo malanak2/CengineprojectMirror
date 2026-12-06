@@ -92,6 +92,9 @@ add_library(cengine SHARED Engine.hpp Engine.cpp
         Physics/Plane.hpp
         Physics/Ray.hpp
         ScriptRegistry.cpp
+        Sound/SoundSystem.hpp
+        Sound/SoundSystem.cpp
+        External/miniaudio/miniaudio.c
 )
 
 target_include_directories(cengine PUBLIC External/glad/include)

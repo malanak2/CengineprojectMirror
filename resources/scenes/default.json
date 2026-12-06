@@ -60,14 +60,24 @@
                     "sensitivity": 0.10000000149011612
                   },
                   "name": "ComponentControllable"
+                },
+                {
+                  "data": {
+                    "AsyncLoad": false,
+                    "ChangeablePitch": false,
+                    "Loop": false,
+                    "group": "",
+                    "path": "sound.wav"
+                  },
+                  "name": "TestSoundComponent"
                 }
               ],
               "follows_paused_execution": false,
               "inherit_parent_rotation": false,
               "position": [
-                -34.36135482788086,
-                8.448101997375488,
-                -5.113900184631348
+                -34.18092346191406,
+                8.397790908813477,
+                -5.231029510498047
               ],
               "rotation": [
                 0.6915057301521301,

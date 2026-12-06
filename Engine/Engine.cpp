@@ -11,6 +11,7 @@
 #include "Object.hpp"
 #include "Physics/PhysicsSystem.hpp"
 #include "Scene.hpp"
+#include "Sound/SoundSystem.hpp"
 #include "Util/LoggerUtil.hpp"
 #include "spdlog/spdlog.h"
 #include <GLFW/glfw3.h>
@@ -50,18 +51,24 @@ void Engine::Engine::Init() {
     Config::inst = std::make_shared<Config>("Engine.ini");
     SPDLOG_LOGGER_INFO(logger, "Loaded config");
   }
-  SPDLOG_LOGGER_DEBUG(logger, "Loading Graphics::Main::instance...");
+  SPDLOG_LOGGER_DEBUG(logger, "Loading Graphics::Main...");
   auto config = Config::inst;
 
   if (Graphics::Main::Init(config) != 0) {
     SPDLOG_LOGGER_CRITICAL(logger,
-                        "Failed to initialize Graphics::Main::instance!");
-    throw std::logic_error("Failed to initialize Graphics::Main::instance!");
+                        "Failed to initialize Graphics::Main!");
+    throw std::logic_error("Failed to initialize Graphics::Main!");
   }
-  SPDLOG_LOGGER_INFO(logger, "Loaded Graphics::Main::instance");
+  SPDLOG_LOGGER_INFO(logger, "Loaded Graphics::Main");
   SPDLOG_LOGGER_DEBUG(logger, "Loading InputSystem");
   InputSystem::Init();
   SPDLOG_LOGGER_INFO(logger, "Loaded InputSystem");
+  SPDLOG_LOGGER_DEBUG(logger, "Loading SoundSystem");
+  if (Sound::SoundSystem::Init()) {
+    SPDLOG_LOGGER_INFO(logger, "Loaded SoundSystem");
+  } else {
+    throw std::logic_error("Failed to initialize Sound::SoundSystem!");
+  }
   instance = e;
 }
 void Engine::LoadScene() {
@@ -167,5 +174,8 @@ void Engine::Engine::setupLogger() {
   SPDLOG_LOGGER_INFO(console, "Set up logger!");
 }
 
-void Engine::Engine::Terminate() { Graphics::Main::instance->Terminate(); }
+void Engine::Engine::Terminate() {
+  Sound::SoundSystem::Terminate();
+  Graphics::Main::instance->Terminate();
+}
 } // namespace Engine

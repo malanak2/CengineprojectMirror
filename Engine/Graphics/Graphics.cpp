@@ -72,7 +72,6 @@ void Main::ReleaseDebugResources() {
   }
 }
 int Main::Init(const std::shared_ptr<Config> &config) {
-
   ZoneScoped;
   auto logger = ENGINE_UTIL_LOGGER;
   glfwSetErrorCallback(glfw_error_callback);

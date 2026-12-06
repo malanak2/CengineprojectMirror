@@ -19,6 +19,5 @@ public:
   static int LoadBinary(std::string path, std::vector<unsigned char> *res);
   static std::shared_ptr<ImageFile> LoadImage(std::string path);
 
-private:
   static std::string sanitizePath(std::string path);
 };

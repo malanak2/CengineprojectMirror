@@ -148,11 +148,30 @@ class ReflectionRegistrar
 
       const char* label =
         &opts.display_name.buf[0];
+      bool disabled = (opts.readOnly);
 
+      constexpr std::meta::info disabled_member = DisabledMemberOf(m);
+      if constexpr (disabled_member != std::meta::info{})
+      {
+        bool val;
+        if constexpr (std::meta::is_function(disabled_member))
+        {
+          val = (self->[:disabled_member:])();
+        } else
+        {
+          val = self->[:disabled_member:];
+        }
+        if (opts.invertDisable)
+        {
+          disabled = disabled || !val;
+        } else {
+          disabled = disabled || val;
+        }
+      }
       ImGui::PushID(label);
-      if (opts.readOnly) ImGui::BeginDisabled();
+      if (disabled) ImGui::BeginDisabled();
       DrawField(label, self->[:m:], opts);
-      if (opts.readOnly) ImGui::EndDisabled();
+      if (disabled) ImGui::EndDisabled();
       ImGui::PopID();
     }
     template for (constexpr auto fn : std::define_static_array(GetMethods<T>()))

@@ -4,19 +4,12 @@
 #include <iterator>
 #include <memory>
 #include <regex>
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC push_options
-#pragma GCC optimize("O3")
-#endif
 
 #define STB_IMAGE_IMPLEMENTATION
 #include <filesystem>
 
 #include "External/stb/stb_image.h"
 
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC pop_options
-#endif
 /// Loads a text file from the resources directory
 int FileUtil::ReadFile(std::string path, std::string *result) {
   path = sanitizePath(path);

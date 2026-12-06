@@ -162,6 +162,8 @@ add_executable(cengineeditor
         Editor/EditorScripts.cpp
         Editor/Components/Renderers/MagicianRenderer.hpp
         "Editor/External/Taywee args/args.hpp"
+        Editor/Components/TestSoundComponent.cpp
+        Editor/Components/TestSoundComponent.hpp
 )
 if (WIN32)
   set_target_properties(cengineeditor PROPERTIES WIN32_EXECUTABLE ON)
