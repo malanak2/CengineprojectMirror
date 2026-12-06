@@ -187,6 +187,7 @@ void Material::RenderObjects() {
         batch.uniforms = std::move(uniforms);
         batch.texture = texOverride;
       }
+      batch.instances.push_back(element);
     };
     size_t dbgNoModel = 0, dbgCulled = 0, dbgNoObb = 0;
     for (auto &element : this->renderableObjects) {
@@ -217,13 +218,6 @@ void Material::RenderObjects() {
         addToBatch(element, animatorKey);
       }
     }
-    static int dbgFrame = 0;
-    if (dbgFrame++ % 300 == 0)
-      SPDLOG_LOGGER_INFO(ENGINE_UTIL_LOGGER,
-                         "{}: renderables={} noModel={} culled={} noObb={} "
-                         "useFrustum={} batches={}",
-                         path, renderableObjects.size(), dbgNoModel, dbgCulled,
-                         dbgNoObb, useFrustum, batches.size());
   }
 
   for (auto &[batchKey, batch] : batches) {
