@@ -156,6 +156,12 @@ namespace Editor
 
     void OnDisable() override
     {
+      if (isPlaying) {
+        scenePlayHolder->SOnDisable();
+      }
+      if (isLoaded) {
+        Unload();
+      }
     }
 
     void Update() override
@@ -298,6 +304,7 @@ namespace Editor
         SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Cannot unload when not loaded");
         return;
       }
+      sceneHolder->SOnDisable();
       sceneHolder->SEnd();
       sceneHolder->SLateEnd();
       auto root = sceneHolder->SGetRootScene();

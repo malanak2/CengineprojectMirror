@@ -4,8 +4,11 @@
 #pragma once
 #include "Graphics/Graphics.hpp" // IWYU pragma: keep
 #include "Scene.hpp"
+#include <spdlog/sinks/ringbuffer_sink.h>
 #include <memory>
 namespace Engine {
+
+class LogBufferSink;
 //!
 //! @brief The main engine class.
 //!
@@ -48,6 +51,12 @@ public:
   float deltaTime = 0;
   float lastTime = 0;
   static bool isSimulationEnabled;
+
+  static std::shared_ptr<spdlog::sinks::ringbuffer_sink_mt> logBuffer;
+  static bool hasConsole;
+
+  static std::shared_ptr<spdlog::sinks::sink> consoleSink;
+  static void SetConsoleLogging(bool enabled);
 
 private:
   //!

@@ -161,7 +161,11 @@ add_executable(cengineeditor
         Editor/Components/ComponentUserScene.cpp
         Editor/EditorScripts.cpp
         Editor/Components/Renderers/MagicianRenderer.hpp
+        "Editor/External/Taywee args/args.hpp"
 )
+if (WIN32)
+  set_target_properties(cengineeditor PROPERTIES WIN32_EXECUTABLE ON)
+endif ()
 
 if (DEBUG)
   target_compile_definitions(cengineeditor PUBLIC SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_DEBUG)

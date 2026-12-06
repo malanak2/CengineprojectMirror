@@ -20,11 +20,25 @@
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <stdexcept>
 #include <tracy/Tracy.hpp>
+#include <vector>
+#ifndef ENGINE_LOG_BUFFER_SIZE
+#define ENGINE_LOG_BUFFER_SIZE 1024
+#endif
 namespace Engine {
 bool Engine::isSimulationEnabled = true;
 std::shared_ptr<Engine> Engine::instance = nullptr;
 int Engine::width = 0;
 int Engine::height = 0;
+
+bool Engine::hasConsole = true;
+std::shared_ptr<spdlog::sinks::ringbuffer_sink_mt> Engine::logBuffer = nullptr;
+std::shared_ptr<spdlog::sinks::sink> Engine::consoleSink = nullptr;
+
+void Engine::Engine::SetConsoleLogging(bool enabled) {
+  if (consoleSink)
+    consoleSink->set_level(enabled ? spdlog::level::trace : spdlog::level::off);
+}
+
 void Engine::Engine::Init() {
   ZoneScoped;
   std::shared_ptr<Engine> e = std::make_shared<Engine>();
@@ -130,10 +144,22 @@ void Engine::Engine::Run() {
   SPDLOG_LOGGER_INFO(logger, "Main stopping.");
 }
 float Engine::GetDeltaTime() { return instance->deltaTime; }
-
 void Engine::Engine::setupLogger() {
-  auto console = spdlog::stdout_color_mt("console");
-  console->set_pattern("[%H:%M:%S %z] [%n] [%^%l%$] [%@] %v");
+  std::vector<spdlog::sink_ptr> sinks;
+  if (hasConsole) {
+    consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
+    sinks.push_back(consoleSink);
+  }
+  logBuffer = std::make_shared<spdlog::sinks::ringbuffer_sink_mt>(ENGINE_LOG_BUFFER_SIZE);
+  // logBuffer->set_level(spdlog::level::info); // uncomment to not store debug messages
+
+  sinks.push_back(logBuffer);
+
+  // Keep the name "console": the rest of the code does spdlog::get("console")
+  auto console =
+      std::make_shared<spdlog::logger>("console", sinks.begin(), sinks.end());
+  spdlog::register_logger(console);
+  console->set_pattern("[%H:%M:%S %z] [%n] [%^%l%$] [%@] %v"); // console only; the buffer ignores patterns
   console->set_level(spdlog::level::debug);
   console->flush_on(spdlog::level::debug);
   spdlog::set_level(spdlog::level::debug);
