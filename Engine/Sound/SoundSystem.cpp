@@ -120,9 +120,21 @@ void SoundSystem::PlaySound(std::shared_ptr<Sound> sound) {
   }
   ma_sound_start(sound->sound.get());
 }
+void SoundSystem::AddShutdownHook(void *owner, std::function<void()> fn) {
+  if (instance)
+    instance->shutdown_hooks[owner] = std::move(fn);
+}
 
+void SoundSystem::RemoveShutdownHook(void *owner) {
+  if (instance)
+    instance->shutdown_hooks.erase(owner);
+}
 void SoundSystem::Terminate() {
   if (instance) {
+    auto hooks = std::move(instance->shutdown_hooks);
+    instance->shutdown_hooks.clear();
+    for (auto &[owner, fn] : hooks)
+      fn();
     SPDLOG_LOGGER_DEBUG(ENGINE_UTIL_LOGGER, "Uninitializing sounds ({})", instance->sound_cache.size());
     for (auto sound : instance->sound_cache){
       ma_sound_uninit(sound.second->sound.get());

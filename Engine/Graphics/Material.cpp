@@ -166,7 +166,8 @@ void Material::RenderObjects() {
  
   struct Batch {
     std::vector<std::shared_ptr<ComponentRenderable>> instances;
-    std::vector<Uniform> uniforms; 
+    std::vector<Uniform> uniforms;
+    unsigned int texture = 0;
   };
   std::map<BatchKey, Batch> batches;
   {
@@ -175,17 +176,24 @@ void Material::RenderObjects() {
                           const void *animatorKey) {
       // Called once per renderable per frame; result is reused for upload
       auto uniforms = element->CollectUniforms();
-      BatchKey key{element->model, element->GetEnabledMeshes(),
-                   UniformSignature(uniforms), animatorKey};
+      const unsigned int texOverride = element->GetTextureOverride();
+      std::string sig = UniformSignature(uniforms);
+      sig.append(reinterpret_cast<const char *>(&texOverride),
+                 sizeof(texOverride));
+      BatchKey key{element->model, element->GetEnabledMeshes(), std::move(sig),
+                   animatorKey};
       auto &batch = batches[key];
-      if (batch.instances.empty())
+      if (batch.instances.empty()) {
         batch.uniforms = std::move(uniforms);
-      batch.instances.push_back(element);
+        batch.texture = texOverride;
+      }
     };
-
+    size_t dbgNoModel = 0, dbgCulled = 0, dbgNoObb = 0;
     for (auto &element : this->renderableObjects) {
-      if (!element || !element->model)
+      if (!element || !element->model) {
+        ++dbgNoModel;
         continue;
+      }
       const void *animatorKey = nullptr;
       if (uses_animations) {
         if (auto obj = element->object.lock())
@@ -199,12 +207,23 @@ void Material::RenderObjects() {
           } else if (auto obb = bb->GetOBB()) {
             if (frustum.Intersects(obb))
               addToBatch(element, animatorKey);
+            else
+              ++dbgCulled;
+          } else {
+            ++dbgNoObb;
           }
         }
       } else {
         addToBatch(element, animatorKey);
       }
     }
+    static int dbgFrame = 0;
+    if (dbgFrame++ % 300 == 0)
+      SPDLOG_LOGGER_INFO(ENGINE_UTIL_LOGGER,
+                         "{}: renderables={} noModel={} culled={} noObb={} "
+                         "useFrustum={} batches={}",
+                         path, renderableObjects.size(), dbgNoModel, dbgCulled,
+                         dbgNoObb, useFrustum, batches.size());
   }
 
   for (auto &[batchKey, batch] : batches) {
@@ -306,9 +325,21 @@ void Material::RenderObjects() {
     {
       ZoneScopedN("DrawModel");
       TracyGpuZone("DrawModel");
+      // Only video batches touch texture state, and they restore it after.
+      GLint prevTex = 0, prevUnit = 0;
+      if (batch.texture != 0) {
+        glGetIntegerv(GL_ACTIVE_TEXTURE, &prevUnit);
+        glActiveTexture(GL_TEXTURE1);
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &prevTex);
+        glBindTexture(GL_TEXTURE_2D, batch.texture);
+      }
       model->DrawInstanced(*program,
                            static_cast<unsigned int>(transforms.size()),
                            enabledMeshes);
+      if (batch.texture != 0) {
+        glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(prevTex));
+        glActiveTexture(static_cast<GLenum>(prevUnit));
+      }
       CHECK_GL_ERROR();
     }
   }

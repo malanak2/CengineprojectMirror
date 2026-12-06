@@ -9,7 +9,6 @@
 #include <filesystem>
 
 #include "External/stb/stb_image.h"
-
 /// Loads a text file from the resources directory
 int FileUtil::ReadFile(std::string path, std::string *result) {
   path = sanitizePath(path);

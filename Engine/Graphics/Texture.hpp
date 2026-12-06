@@ -34,7 +34,7 @@ class Texture : public IJson {
 public:
   json ToJson() const override;
   void FromJson(json &js) override;
-
+  Texture() {};
   Texture(std::string json_path);
   //!
   //! @brief Cache implemented for textures

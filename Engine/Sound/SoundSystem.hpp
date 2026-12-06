@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <map>
+#include <functional>
 
 namespace Engine::Sound {
 class Sound : public std::enable_shared_from_this<Sound>{
@@ -79,8 +80,12 @@ public:
 
   static void PlaySound(std::shared_ptr<Sound> sound);
 
+  static void AddShutdownHook(void *owner, std::function<void()> fn);
+  static void RemoveShutdownHook(void *owner);
+
   std::shared_ptr<ma_engine> engine;
   std::map<std::string, std::shared_ptr<Sound>> sound_cache = {};
   std::map<std::string, std::shared_ptr<Group>> group_cache = {};
+  std::map<void *, std::function<void()>> shutdown_hooks = {};
   };
 }

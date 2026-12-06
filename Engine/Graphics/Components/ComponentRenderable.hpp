@@ -79,6 +79,9 @@ namespace Engine
       virtual std::string GetModelPath() = 0;
       virtual std::vector<Uniform> CollectUniforms() = 0;
 
+      //! GL texture to bind instead of the material's texture (0 = none).
+      virtual unsigned int GetTextureOverride() { return 0; }
+
       void EarlySetup() override;
       void OnEnable() override;
       void OnDisable() override;

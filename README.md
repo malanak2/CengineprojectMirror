@@ -17,10 +17,20 @@
 * [ImGui Test Engine](https://github.com/ocornut/imgui_test_engine)
   * Clone into Editor/External
   * Only required for DEBUG
+* [ffmpeg](https://ffmpeg.org/)
+  * Windows:
+    ```bash
+    vcpkg install ffmpeg[avcodec,avformat,swscale,swresample]:x64-mingw-dynamic
+    ```
+  * Arch
+    ```bash
+    pacman -Syu libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev
+    ```
 #### Automatically installed
 * [Tracy](https://github.com/wolfpld/tracy)
 * [Dear ImGui](https://github.com/ocornut/imgui)
 * [ImPlot](https://github.com/epezent/implot)
+* [Miniaudio](https://miniaud.io)
 
 ### Building
 ---

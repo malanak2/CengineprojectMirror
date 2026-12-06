@@ -13,3 +13,4 @@ Engine/glad
 /.clang-tidy
 /.clang-format
 /Editor/External/imgui_test_engine
+/Engine/External/ffmpeg/

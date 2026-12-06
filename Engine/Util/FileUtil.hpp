@@ -3,6 +3,7 @@
 //
 
 #pragma once
+
 #include <memory>
 #include <string>
 #include <vector>
@@ -20,4 +21,5 @@ public:
   static std::shared_ptr<ImageFile> LoadImage(std::string path);
 
   static std::string sanitizePath(std::string path);
+
 };

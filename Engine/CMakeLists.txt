@@ -20,6 +20,18 @@ find_package(nlohmann_json REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(assimp REQUIRED)
 
+find_package(FFMPEG QUIET)
+if (FFMPEG_FOUND)
+  add_library(ffmpeg_deps INTERFACE)
+  target_include_directories(ffmpeg_deps INTERFACE ${FFMPEG_INCLUDE_DIRS})
+  target_link_directories(ffmpeg_deps INTERFACE ${FFMPEG_LIBRARY_DIRS})
+  target_link_libraries(ffmpeg_deps INTERFACE ${FFMPEG_LIBRARIES})
+  set(FFMPEG_TARGET ffmpeg_deps)
+else ()
+  pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
+          libavformat libavcodec libavutil libswscale libswresample)
+  set(FFMPEG_TARGET PkgConfig::FFMPEG)
+endif ()
 FetchContent_Declare(
         inipp
         GIT_REPOSITORY https://github.com/Rookfighter/inifile-cpp.git
@@ -95,9 +107,14 @@ add_library(cengine SHARED Engine.hpp Engine.cpp
         Sound/SoundSystem.hpp
         Sound/SoundSystem.cpp
         External/miniaudio/miniaudio.c
+        Graphics/VideoPlayer.cpp
+        Graphics/VideoPlayer.hpp
+        Graphics/Components/ComponentVideoPlayer.cpp
+        Graphics/Components/ComponentVideoPlayer.hpp
 )
 
 target_include_directories(cengine PUBLIC External/glad/include)
+target_include_directories(cengine PUBLIC External/ffmpeg)
 target_include_directories(cengine PUBLIC .)
 target_include_directories(cengine PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/Generated)
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
@@ -113,6 +130,7 @@ endif()
 set_target_properties(cengine PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
 target_link_libraries(cengine PUBLIC cengineutil spdlog::spdlog )
 target_link_libraries(cengine PUBLIC  glfw inicpp::inicpp cengineutil OpenGL::GL nlohmann_json::nlohmann_json glm::glm assimp::assimp)
+target_link_libraries(cengine PRIVATE ${FFMPEG_TARGET})
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   target_link_libraries(cengine PUBLIC stdc++exp)
 endif()
