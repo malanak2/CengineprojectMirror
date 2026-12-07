@@ -34,12 +34,16 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 set(DEBUG true CACHE STRING "Include debug code")
 set(UNIT_TESTING false CACHE STRING "Unit testing")
+set(NETWORKING false CACHE STRING "Compile with networking capabilities")
 
 if (DEBUG)
   add_compile_definitions(DEBUG=1)
 endif ()
 if (UNIT_TESTING)
   add_compile_definitions(UNIT_TESTING=1)
+endif ()
+if (NETWORKING)
+  add_compile_definitions(NETWORKING=1)
 endif ()
 
 set(TRACY_ENABLE ON CACHE BOOL "" FORCE)
@@ -66,7 +70,7 @@ endif ()
 FetchContent_Declare(
         imgui
         GIT_REPOSITORY https://github.com/ocornut/imgui.git
-        GIT_TAG 5635ee045a44345c42ab906d341018a3123568a6
+        GIT_TAG docking
         GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(imgui)
@@ -164,6 +168,8 @@ add_executable(cengineeditor
         "Editor/External/Taywee args/args.hpp"
         Editor/Components/TestSoundComponent.cpp
         Editor/Components/TestSoundComponent.hpp
+        Editor/ReflectionRegistrar.cpp
+        Editor/ImGuiRegistrar.cpp
 )
 if (WIN32)
   set_target_properties(cengineeditor PROPERTIES WIN32_EXECUTABLE ON)

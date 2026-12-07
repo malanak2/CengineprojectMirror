@@ -62,22 +62,27 @@ class ReflectionRegistrar
       ImGui::Checkbox(label, &v);
     else if constexpr (std::is_same_v<F, float>)
     {
-      if (o.hasRange) ImGui::DragFloat(label, &v, o.speed, o.min, o.max);
-      else ImGui::InputFloat(label, &v);
+      if (o.hasRange)
+        ImGui::DragFloat(label, &v, o.speed, o.min, o.max);
+      else
+        ImGui::InputFloat(label, &v);
     }
     else if constexpr (std::is_same_v<F, double>)
       ImGui::InputDouble(label, &v);
     else if constexpr (std::is_same_v<F, int>)
     {
-      if (o.hasRange) ImGui::DragInt(label, &v, o.speed, (int)o.min, (int)o.max);
-      else ImGui::InputInt(label, &v);
+      if (o.hasRange)
+        ImGui::DragInt(label, &v, o.speed, (int)o.min, (int)o.max);
+      else
+        ImGui::InputInt(label, &v);
     }
     else if constexpr (std::is_same_v<F, std::string>)
     {
       char buf[256];
       strncpy(buf, v.c_str(), sizeof(buf));
       buf[sizeof(buf) - 1] = 0;
-      if (ImGui::InputText(label, buf, sizeof(buf))) v = buf;
+      if (ImGui::InputText(label, buf, sizeof(buf)))
+        v = buf;
     }
     else if constexpr (std::is_same_v<F, glm::vec2>)
       ImGui::InputFloat2(label, &v[0]);
@@ -147,8 +152,7 @@ class ReflectionRegistrar
     {
       constexpr FieldOpts opts = OptsOf(m);
 
-      const char* label =
-        &opts.display_name.buf[0];
+      const char* label = &opts.display_name.buf[0];
       bool disabled = (opts.readOnly);
 
       constexpr std::meta::info disabled_member = DisabledMemberOf(m);
@@ -173,9 +177,11 @@ class ReflectionRegistrar
         }
       }
       ImGui::PushID(label);
-      if (disabled) ImGui::BeginDisabled();
+      if (disabled)
+        ImGui::BeginDisabled();
       DrawField(label, self->[:m:], opts);
-      if (disabled) ImGui::EndDisabled();
+      if (disabled)
+        ImGui::EndDisabled();
       ImGui::PopID();
     }
     template for (constexpr auto fn : std::define_static_array(GetMethods<T>()))
@@ -206,7 +212,8 @@ class ReflectionRegistrar
           disabled = disabled || val;
         }
       }
-      if (disabled) ImGui::BeginDisabled();
+      if (disabled)
+        ImGui::BeginDisabled();
       if (ImGui::Button(label))
       {
         (self->[:fn:])();
@@ -224,8 +231,8 @@ public:
     const char* type;
     const char* jsonKey = nullptr;
     size_t size = 0, offset = 0;
-    bool isPublic = false, editor = false, serialize = false,
-         readOnly = false, hasRange = false, drawable = false;
+    bool isPublic = false, editor = false, serialize = false, readOnly = false,
+         hasRange = false, drawable = false;
     float min = 0, max = 0, speed = 0;
   };
 
@@ -239,7 +246,7 @@ public:
 
   std::vector<ComponentMeta> meta;
 
-  bool HasReflected(std::string_view n) const { return reflected.contains(n); }
+  bool HasReflected(std::string_view n) const;
 
   template <class F>
   static constexpr bool IsDrawable =
@@ -247,7 +254,8 @@ public:
     std::is_same_v<F, double> || std::is_same_v<F, int> ||
     std::is_same_v<F, std::string> || std::is_same_v<F, glm::vec2> ||
     std::is_same_v<F, glm::vec3> || std::is_same_v<F, glm::vec4> ||
-    std::is_same_v<F, glm::quat> || std::is_same_v<F, std::string*> || std::is_same_v<F, std::weak_ptr<std::string>> ||
+    std::is_same_v<F, glm::quat> || std::is_same_v<F, std::string*> ||
+    std::is_same_v<F, std::weak_ptr<std::string>> ||
     std::is_same_v<F, float*>;
 
   static consteval bool HasAnno(std::meta::info m, std::meta::info a)
@@ -305,8 +313,7 @@ public:
 
     for (auto m : std::meta::members_of(^^T, ctx))
     {
-      if (std::meta::is_function(m) &&
-        !std::meta::is_static_member(m) &&
+      if (std::meta::is_function(m) && !std::meta::is_static_member(m) &&
         !std::meta::is_special_member_function(m) &&
         std::meta::parameters_of(m).empty())
       {
@@ -325,8 +332,7 @@ public:
   template <class T>
   void RegisterReflected()
   {
-    constexpr auto fields =
-      Engine::Main::fields_with<T, Engine::Attr::Editor>();
+    constexpr auto fields = Engine::Main::fields_with<T, Engine::Attr::Editor>();
     auto s = Engine::Main::ScriptSystem::instance->GetScript<T>();
     if (fields.size() > 0 || s->intendedNoRenderers)
       reflected.try_emplace(Engine::Main::ScriptSystem::NameOf<T>(),
@@ -339,6 +345,7 @@ public:
     scan_scope<Scope>();
   }
 
+
   template <std::meta::info Scope>
   void scan_scope()
   {
@@ -348,14 +355,17 @@ public:
     {
       if constexpr (std::meta::is_namespace(member))
         scan_scope<member>();
-      else if constexpr (std::meta::is_type(member)
-        && std::meta::is_class_type(member)
-        && std::meta::is_complete_type(member)
-        && !std::meta::is_abstract_type(member)
-        && !std::meta::is_same_type(member, ^^Engine::IComponent)
-        && std::meta::is_base_of_type(^^Engine::IComponent, member)
-        && !std::meta::annotations_of_with_type(
-          member, ^^Engine::Attr::Script).empty())
+      else if constexpr (std::meta::is_type(member) &&
+        std::meta::is_class_type(member) &&
+        std::meta::is_complete_type(member) &&
+        !std::meta::is_abstract_type(member) &&
+        !std::meta::is_same_type(member,
+                                 ^^Engine::IComponent) &&
+        std::meta::is_base_of_type(^^Engine::IComponent,
+                                   member) &&
+        !std::meta::annotations_of_with_type(
+          member, ^^Engine::Attr::Script)
+        .empty())
       {
         RegisterMeta<typename [:member:]>();
         RegisterReflected<typename [:member:]>();
@@ -363,11 +373,8 @@ public:
     }
   }
 
-  static ReflectionRegistrar& Get()
-  {
-    static ReflectionRegistrar inst;
-    return inst;
-  }
+  static ReflectionRegistrar& Get();
+
 
   std::map<std::string_view, void (*)(Engine::IComponent*)> reflected;
 };

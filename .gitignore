@@ -5,12 +5,11 @@ build
 out
 /compile_commands.json
 Engine/glad
-/Engine/External/glad
-/Util/External/stb/stb_image.h
+/Util/External
 /doxygen/html
 *.tracy
 /.cache/clangd/index
 /.clang-tidy
 /.clang-format
-/Editor/External/imgui_test_engine
-/Engine/External/ffmpeg/
+/Editor/External
+/Engine/External

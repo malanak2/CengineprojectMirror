@@ -2,6 +2,7 @@ compile_commands.json
 out/
 Engine/External
 Engine/Util/External
+Editor/External
 .cache
 .git
 .cache/clangd/index/.gitignore

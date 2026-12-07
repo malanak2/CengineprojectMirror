@@ -111,6 +111,7 @@ add_library(cengine SHARED Engine.hpp Engine.cpp
         Graphics/VideoPlayer.hpp
         Graphics/Components/ComponentVideoPlayer.cpp
         Graphics/Components/ComponentVideoPlayer.hpp
+        Networking/NetworkSystem.cpp
 )
 
 target_include_directories(cengine PUBLIC External/glad/include)
