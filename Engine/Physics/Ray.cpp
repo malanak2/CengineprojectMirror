@@ -1,10 +1,12 @@
 #include "Ray.hpp"
 #include "Physics/Components/ComponentBoundingBox.hpp"
 #include <glm/geometric.hpp>
+
 Engine::Physics::RaycastResult
 
-Engine::Physics::Ray::Intersects(std::shared_ptr<OBB> obb) {
-  auto &o = obb->orientation;
+Engine::Physics::Ray::Intersects(std::shared_ptr<OBB> obb)
+{
+  auto& o = obb->orientation;
   auto size = obb->size;
   // X, Y and Z axis of OBB
   glm::vec3 X(o[0][0], o[0][1], o[0][2]);
@@ -18,9 +20,12 @@ Engine::Physics::Ray::Intersects(std::shared_ptr<OBB> obb) {
   RaycastResult outResult;
   outResult.hit = false;
   outResult.t = -1;
-  for (int i = 0; i < 3; ++i) {
-    if (CMP(f[i], 0)) {
-      if (-e[i] - size[i] > 0 || -e[i] + size[i] < 0) {
+  for (int i = 0; i < 3; ++i)
+  {
+    if (CMP(f[i], 0))
+    {
+      if (-e[i] - size[i] > 0 || -e[i] + size[i] < 0)
+      {
         return outResult;
       }
       f[i] = 0.00001f;
@@ -32,19 +37,20 @@ Engine::Physics::Ray::Intersects(std::shared_ptr<OBB> obb) {
                         std::min(t[4], t[5]));
 
   float tmax =
-      fminf(fminf(fmaxf(t[0], t[1]), fmaxf(t[2], t[3])), fmaxf(t[4], t[5]));
-  if (tmax < 0) {
-
+    fminf(fminf(fmaxf(t[0], t[1]), fmaxf(t[2], t[3])), fmaxf(t[4], t[5]));
+  if (tmax < 0)
+  {
     return outResult;
   }
 
-  if (tmin > tmax) {
+  if (tmin > tmax)
+  {
     return outResult;
   }
 
   outResult.hit = true;
-  if (tmin < 0.0f) {
-
+  if (tmin < 0.0f)
+  {
     outResult.t = tmax;
     outResult.point = origin + direction * tmax;
     outResult.normal = glm::normalize(outResult.point - obb->position);

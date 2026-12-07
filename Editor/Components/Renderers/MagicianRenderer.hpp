@@ -4,13 +4,18 @@
 #include "Util/GlmJson.hpp"
 #include <glm/glm.hpp>
 
-namespace Editor {
-  class [[=Engine::Attr::Script{}]] MagicianRenderer : public Engine::Graphics::ComponentRenderable {
+namespace Editor
+{
+  class [[=Engine::Attr::Script{}]] MagicianRenderer : public Engine::Graphics::ComponentRenderable
+  {
     REGISTER_CLASS(MagicianRenderer);
+
   public:
     std::string GetMaterialPath() override { return "materials/basic.json"; }
     std::string GetModelPath() override { return "models/monkey_magician.obj"; }
-    std::vector<Engine::Graphics::Uniform> CollectUniforms() override {
+
+    std::vector<Engine::Graphics::Uniform> CollectUniforms() override
+    {
       return Engine::Graphics::UniformBuilder::Create()->Add(color)->Build();
     }
 

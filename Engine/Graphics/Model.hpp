@@ -401,6 +401,7 @@ namespace Engine
       bool HasOnFinish() const { return onFinish ? true : false; }
 
       float m_CurrentTime;
+
     private:
       void CalculateBoneTransformInternal(
         const AssimpNodeData* node, const glm::mat4& parentTransform,

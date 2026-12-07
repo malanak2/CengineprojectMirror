@@ -11,14 +11,17 @@
 #endif
 #include "imgui.h"
 #include "implot.h"
-namespace Editor {
-class Testing {
-public:
-  static void Setup();
-  static void Shutdown();
+
+namespace Editor
+{
+  class Testing
+  {
+  public:
+    static void Setup();
+    static void Shutdown();
 
 #ifdef UNIT_TESTING
-  static ImGuiTestEngine *engine;
+    static ImGuiTestEngine* engine;
 #endif
-};
+  };
 } // namespace Editor

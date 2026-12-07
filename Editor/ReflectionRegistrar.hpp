@@ -15,7 +15,7 @@ class ReflectionRegistrar
     bool invertDisable = false;
     Engine::Attr::FixedString<64> display_name = {};
   };
-  
+
   static consteval std::meta::info DisabledMemberOf(std::meta::info m)
   {
     auto e = std::meta::annotations_of_with_type(m, ^^Engine::Attr::Editor);
@@ -123,10 +123,11 @@ class ReflectionRegistrar
     else if constexpr (std::is_same_v<F, float*>)
     {
       float* val = v;
-      if (val ==nullptr)
+      if (val == nullptr)
       {
         ImGui::Text("%s: (null)", label);
-      } else
+      }
+      else
       {
         float va = *val;
         va /= 1000;
@@ -157,14 +158,17 @@ class ReflectionRegistrar
         if constexpr (std::meta::is_function(disabled_member))
         {
           val = (self->[:disabled_member:])();
-        } else
+        }
+        else
         {
           val = self->[:disabled_member:];
         }
         if (opts.invertDisable)
         {
           disabled = disabled || !val;
-        } else {
+        }
+        else
+        {
           disabled = disabled || val;
         }
       }
@@ -188,14 +192,17 @@ class ReflectionRegistrar
         if constexpr (std::meta::is_function(disabled_member))
         {
           val = (self->[:disabled_member:])();
-        } else
+        }
+        else
         {
           val = self->[:disabled_member:];
         }
         if (opts.invertDisable)
         {
           disabled = disabled || !val;
-        } else {
+        }
+        else
+        {
           disabled = disabled || val;
         }
       }
@@ -240,7 +247,8 @@ public:
     std::is_same_v<F, double> || std::is_same_v<F, int> ||
     std::is_same_v<F, std::string> || std::is_same_v<F, glm::vec2> ||
     std::is_same_v<F, glm::vec3> || std::is_same_v<F, glm::vec4> ||
-    std::is_same_v<F, glm::quat> || std::is_same_v<F, std::string*> || std::is_same_v<F, std::weak_ptr<std::string>> || std::is_same_v<F, float*>;
+    std::is_same_v<F, glm::quat> || std::is_same_v<F, std::string*> || std::is_same_v<F, std::weak_ptr<std::string>> ||
+    std::is_same_v<F, float*>;
 
   static consteval bool HasAnno(std::meta::info m, std::meta::info a)
   {

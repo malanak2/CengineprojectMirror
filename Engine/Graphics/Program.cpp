@@ -11,19 +11,22 @@
 #include <vector>
 using namespace Engine::Graphics;
 using json = nlohmann::json;
+
 Program::Program(std::vector<UniformJson> uniforms_json,
                  std::vector<std::shared_ptr<Shader>> shaders,
-                 std::string texpath, bool uses_camera) {
-
+                 std::string texpath, bool uses_camera)
+{
   ZoneScoped;
   _uses_camera = uses_camera;
   auto logger = spdlog::get("console");
   unsigned int program = glCreateProgram();
   std::vector<std::shared_ptr<Shader>> attached; // only these may be detached
-  for (auto &shad : shaders) {
-    if (!shad || !shad->isValid) {
+  for (auto& shad : shaders)
+  {
+    if (!shad || !shad->isValid)
+    {
       SPDLOG_LOGGER_WARN(
-          logger, "Tried to add an invalid shader to a program, ignoring...");
+        logger, "Tried to add an invalid shader to a program, ignoring...");
       continue;
     }
     glAttachShader(program, shad->id);
@@ -31,17 +34,19 @@ Program::Program(std::vector<UniformJson> uniforms_json,
   }
   glLinkProgram(program);
 
-  auto releaseShaders = [&] {
-    for (auto &shad : attached)
+  auto releaseShaders = [&]
+  {
+    for (auto& shad : attached)
       glDetachShader(program, shad->id);
-    for (auto &shad : attached)
+    for (auto& shad : attached)
       if (!shad->_reusable)
         shad->Delete();
   };
 
   int success = 0;
   glGetProgramiv(program, GL_LINK_STATUS, &success);
-  if (!success) {
+  if (!success)
+  {
     int logLength = 0;
     glGetProgramiv(program, GL_INFO_LOG_LENGTH, &logLength);
     std::string infoLog(static_cast<size_t>(std::max(logLength, 1)), '\0');
@@ -60,23 +65,25 @@ Program::Program(std::vector<UniformJson> uniforms_json,
   const unsigned int ubo = this->ubo;
   glBindBuffer(GL_UNIFORM_BUFFER, ubo);
   unsigned int total_size = _uses_camera ? 128 : 0;
-  for (auto uniform : uniforms_json) {
+  for (auto uniform : uniforms_json)
+  {
     UniformInfo ui;
     ui.id = ubo;
     ui.offset = (unsigned int)uniform.size;
     ui.name = std::make_shared<std::string>(uniform.name);
     uniforms[uniform.name] = std::make_shared<UniformFloatVector>(
-        Vector, ubo, ui.offset, std::make_shared<std::string>(uniform.name),
-        std::vector<float>());
+      Vector, ubo, ui.offset, std::make_shared<std::string>(uniform.name),
+      std::vector<float>());
     uniforms_info[uniform.bind_point] = uniform.name;
     total_size += ui.offset;
     CHECK_GL_ERROR();
     SPDLOG_LOGGER_DEBUG(spdlog::get("console"),
-                       "Created buffer {} with pos {} and size {}",
-                       uniform.name, uniform.bind_point, uniform.size);
+                        "Created buffer {} with pos {} and size {}",
+                        uniform.name, uniform.bind_point, uniform.size);
   }
   this->uboSize = total_size;
-  if (texpath != "") {
+  if (texpath != "")
+  {
     glActiveTexture(GL_TEXTURE1);
     tex = Texture::Create(texpath);
     glBindTexture(GL_TEXTURE_2D, tex->texture);
@@ -88,13 +95,16 @@ Program::Program(std::vector<UniformJson> uniforms_json,
   CHECK_GL_ERROR();
 }
 
-Program::~Program() {
+Program::~Program()
+{
   ZoneScoped;
-  if (id != 0) {
+  if (id != 0)
+  {
     glDeleteProgram(id);
     id = 0;
   }
-  if (ubo != 0) {
+  if (ubo != 0)
+  {
     glDeleteBuffers(1, &ubo);
     ubo = 0;
   }
@@ -102,10 +112,11 @@ Program::~Program() {
 }
 
 /// Assumes program is used
-void Program::SetUniform(const std::string &uniform, float value, bool camera) {
-
+void Program::SetUniform(const std::string& uniform, float value, bool camera)
+{
   ZoneScoped;
-  if (!uniforms.contains(uniform)) {
+  if (!uniforms.contains(uniform))
+  {
     SPDLOG_LOGGER_INFO(spdlog::get("console"), "Uniform not found: {}",
                        uniform);
     return;
@@ -115,10 +126,13 @@ void Program::SetUniform(const std::string &uniform, float value, bool camera) {
                   sizeof(float), &value);
   CHECK_GL_ERROR();
 }
-void Engine::Graphics::Program::SetUniform(const std::string &uniform,
-                                           int value, bool camera) {
+
+void Engine::Graphics::Program::SetUniform(const std::string& uniform,
+                                           int value, bool camera)
+{
   ZoneScoped;
-  if (!uniforms.contains(uniform)) {
+  if (!uniforms.contains(uniform))
+  {
     SPDLOG_LOGGER_INFO(spdlog::get("console"), "Uniform not found: {}",
                        uniform);
     return;
@@ -129,10 +143,12 @@ void Engine::Graphics::Program::SetUniform(const std::string &uniform,
 }
 
 /// Assumes program is used
-void Program::SetUniform(const std::string &uniform, float v1, float v2,
-                         float v3, float v4, bool camera) {
+void Program::SetUniform(const std::string& uniform, float v1, float v2,
+                         float v3, float v4, bool camera)
+{
   ZoneScoped;
-  if (!uniforms.contains(uniform)) {
+  if (!uniforms.contains(uniform))
+  {
     SPDLOG_LOGGER_INFO(spdlog::get("console"), "Uniform not found: {}",
                        uniform);
     return;
@@ -147,31 +163,38 @@ void Program::SetUniform(const std::string &uniform, float v1, float v2,
   CHECK_GL_ERROR();
 }
 
-void Program::SetUniform(const std::string &key, std::vector<float> values,
-                         bool camera) {
+void Program::SetUniform(const std::string& key, std::vector<float> values,
+                         bool camera)
+{
   ZoneScoped;
-  switch (values.size()) {
-  case 1: {
-    SetUniform(key, values[0], camera);
-    break;
-  }
-  case 4: {
-    SetUniform(key, values[0], values[1], values[2], values[3], camera);
-    break;
-  }
-  default: {
-    SPDLOG_LOGGER_INFO(spdlog::get("console"),
-                       "Unimplemented length of uniform ({})", values.size());
-  }
+  switch (values.size())
+  {
+  case 1:
+    {
+      SetUniform(key, values[0], camera);
+      break;
+    }
+  case 4:
+    {
+      SetUniform(key, values[0], values[1], values[2], values[3], camera);
+      break;
+    }
+  default:
+    {
+      SPDLOG_LOGGER_INFO(spdlog::get("console"),
+                         "Unimplemented length of uniform ({})", values.size());
+    }
   }
   CHECK_GL_ERROR();
 }
 
-void Program::SetUniform(const std::string &uniform, glm::mat4 mat,
-                         bool camera) {
+void Program::SetUniform(const std::string& uniform, glm::mat4 mat,
+                         bool camera)
+{
   ZoneScoped;
   CHECK_GL_ERROR();
-  if (!uniforms.contains(uniform)) {
+  if (!uniforms.contains(uniform))
+  {
     SPDLOG_LOGGER_INFO(spdlog::get("console"), "Uniform not found: {}",
                        uniform);
     return;
@@ -183,30 +206,37 @@ void Program::SetUniform(const std::string &uniform, glm::mat4 mat,
                   sizeof(glm::mat4), glm::value_ptr(mat));
   CHECK_GL_ERROR();
 }
-void Engine::Graphics::Program::BindTexture2D(const Texture &tex) {
+
+void Engine::Graphics::Program::BindTexture2D(const Texture& tex)
+{
   ZoneScoped;
   glBindTexture(GL_TEXTURE_2D, tex.texture);
 }
 
-unsigned int Program::GetUniformOffset(const std::string &uniform,
-                                       bool camera) {
+unsigned int Program::GetUniformOffset(const std::string& uniform,
+                                       bool camera)
+{
   ZoneScoped;
   unsigned int offset = 0;
   if (camera)
     offset = 128;
-  for (auto [key, val] : uniforms_info) {
+  for (auto [key, val] : uniforms_info)
+  {
     if (val == uniform)
       return offset;
     offset += uniforms[val]->info.offset;
   }
   return -1;
 }
-void Engine::Graphics::Program::Setup() {
+
+void Engine::Graphics::Program::Setup()
+{
   ZoneScopedN("Program::Setup");
   TracyGpuZone("Program::Setup");
   glUseProgram(id);
   glBindBufferBase(GL_UNIFORM_BUFFER, 0, ubo);
-  if (tex) {
+  if (tex)
+  {
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, tex->texture);
   }

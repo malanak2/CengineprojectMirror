@@ -31,106 +31,127 @@ void operator delete(void *ptr) noexcept {
 #endif
 */
 // By claude
-namespace spdlog::sinks { class sink; }
-namespace {
-
-#ifdef _WIN32
-bool g_attachedToParent = false;
-
-// Blank the shell prompt that was printed before we attached
-void ErasePromptLine() {
-  HANDLE out = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE,
-                           FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
-                           OPEN_EXISTING, 0, nullptr);
-  if (out == INVALID_HANDLE_VALUE)
-    return;
-  CONSOLE_SCREEN_BUFFER_INFO info;
-  if (GetConsoleScreenBufferInfo(out, &info) && info.dwCursorPosition.X > 0) {
-    COORD start{0, info.dwCursorPosition.Y};
-    DWORD n;
-    FillConsoleOutputCharacterW(out, L' ', info.dwCursorPosition.X, start, &n);
-    SetConsoleCursorPosition(out, start);
-  }
-  CloseHandle(out);
+namespace spdlog::sinks
+{
+  class sink;
 }
 
-// Press Enter on the shell's behalf so it prints a fresh prompt
-void RestorePrompt() {
-  if (!g_attachedToParent)
-    return;
-  HANDLE in = CreateFileW(L"CONIN$", GENERIC_READ | GENERIC_WRITE,
-                          FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
-                          OPEN_EXISTING, 0, nullptr);
-  if (in == INVALID_HANDLE_VALUE)
-    return;
-  INPUT_RECORD rec[2]{};
-  for (int i = 0; i < 2; ++i) {
-    auto &k = rec[i].Event.KeyEvent;
-    rec[i].EventType = KEY_EVENT;
-    k.bKeyDown = (i == 0);
-    k.wRepeatCount = 1;
-    k.wVirtualKeyCode = VK_RETURN;
-    k.wVirtualScanCode = static_cast<WORD>(MapVirtualKeyW(VK_RETURN, MAPVK_VK_TO_VSC));
-    k.uChar.UnicodeChar = L'\r';
-  }
-  DWORD n;
-  WriteConsoleInputW(in, rec, 2, &n);
-  CloseHandle(in);
-}
-
-bool g_ownsConsole = false;
-#endif
-void LeaveConsole() {
+namespace
+{
 #ifdef _WIN32
-  if (!g_attachedToParent && !g_ownsConsole)
-    return; // nothing of ours to leave (no console, or stdout was redirected)
-  Engine::Engine::SetConsoleLogging(false); // stop writing before the handle dies
-  std::fflush(stdout);
-  std::fflush(stderr);
-  RestorePrompt();            // no-op unless we attached to a parent terminal
-  g_attachedToParent = false; // so the atexit hook doesn't press Enter twice
-  g_ownsConsole = false;
-  FreeConsole();
-  std::freopen("NUL", "w", stdout);
-  std::freopen("NUL", "w", stderr);
-  std::freopen("NUL", "r", stdin);
-#endif
-}
-bool EnsureConsole(bool requested) {
-#ifdef _WIN32
-  if (GetConsoleWindow())
-    return true;
+  bool g_attachedToParent = false;
 
-  // stdout already redirected (IDE pipe, `> file`): leave it alone
-  HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
-  if (out != nullptr && out != INVALID_HANDLE_VALUE)
-    return true;
-  bool ok = false;
-  if (AttachConsole(ATTACH_PARENT_PROCESS)) {
-    ok = g_attachedToParent = true;
-  } else if (requested && AllocConsole()) {
-    ok = g_ownsConsole = true;
-  }
-
-  if (ok) {
-    std::freopen("CONOUT$", "w", stdout);
-    std::freopen("CONOUT$", "w", stderr);
-    std::freopen("CONIN$", "r", stdin);
-    if (g_attachedToParent) {
-      ErasePromptLine();
-      std::atexit(RestorePrompt); // runs on return from main / std::exit
+  // Blank the shell prompt that was printed before we attached
+  void ErasePromptLine()
+  {
+    HANDLE out = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE,
+                             FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                             OPEN_EXISTING, 0, nullptr);
+    if (out == INVALID_HANDLE_VALUE)
+      return;
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    if (GetConsoleScreenBufferInfo(out, &info) && info.dwCursorPosition.X > 0)
+    {
+      COORD start{0, info.dwCursorPosition.Y};
+      DWORD n;
+      FillConsoleOutputCharacterW(out, L' ', info.dwCursorPosition.X, start, &n);
+      SetConsoleCursorPosition(out, start);
     }
+    CloseHandle(out);
   }
-  return ok;
-#else
-  (void)requested;
-  return true;
+
+  // Press Enter on the shell's behalf so it prints a fresh prompt
+  void RestorePrompt()
+  {
+    if (!g_attachedToParent)
+      return;
+    HANDLE in = CreateFileW(L"CONIN$", GENERIC_READ | GENERIC_WRITE,
+                            FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                            OPEN_EXISTING, 0, nullptr);
+    if (in == INVALID_HANDLE_VALUE)
+      return;
+    INPUT_RECORD rec[2]{};
+    for (int i = 0; i < 2; ++i)
+    {
+      auto& k = rec[i].Event.KeyEvent;
+      rec[i].EventType = KEY_EVENT;
+      k.bKeyDown = (i == 0);
+      k.wRepeatCount = 1;
+      k.wVirtualKeyCode = VK_RETURN;
+      k.wVirtualScanCode = static_cast<WORD>(MapVirtualKeyW(VK_RETURN, MAPVK_VK_TO_VSC));
+      k.uChar.UnicodeChar = L'\r';
+    }
+    DWORD n;
+    WriteConsoleInputW(in, rec, 2, &n);
+    CloseHandle(in);
+  }
+
+  bool g_ownsConsole = false;
 #endif
-}
+  void LeaveConsole()
+  {
+#ifdef _WIN32
+    if (!g_attachedToParent && !g_ownsConsole)
+      return; // nothing of ours to leave (no console, or stdout was redirected)
+    Engine::Engine::SetConsoleLogging(false); // stop writing before the handle dies
+    std::fflush(stdout);
+    std::fflush(stderr);
+    RestorePrompt(); // no-op unless we attached to a parent terminal
+    g_attachedToParent = false; // so the atexit hook doesn't press Enter twice
+    g_ownsConsole = false;
+    FreeConsole();
+    std::freopen("NUL", "w", stdout);
+    std::freopen("NUL", "w", stderr);
+    std::freopen("NUL", "r", stdin);
+#endif
+  }
+
+  bool EnsureConsole(bool requested)
+  {
+#ifdef _WIN32
+    if (GetConsoleWindow())
+      return true;
+
+    // stdout already redirected (IDE pipe, `> file`): leave it alone
+    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    if (out != nullptr && out != INVALID_HANDLE_VALUE)
+      return true;
+    bool ok = false;
+    if (AttachConsole(ATTACH_PARENT_PROCESS))
+    {
+      ok = g_attachedToParent = true;
+    }
+    else if (requested && AllocConsole())
+    {
+      ok = g_ownsConsole = true;
+    }
+
+    if (ok)
+    {
+      std::freopen("CONOUT$", "w", stdout);
+      std::freopen("CONOUT$", "w", stderr);
+      std::freopen("CONIN$", "r", stdin);
+      if (g_attachedToParent)
+      {
+        ErasePromptLine();
+        std::atexit(RestorePrompt); // runs on return from main / std::exit
+      }
+    }
+    return ok;
+#else
+    (void)requested;
+    return true;
+#endif
+  }
 } // namespace
 // End by claude
-namespace Editor { void RegisterEditorScripts(); }
-int main(int argc, char **argv) {
+namespace Editor
+{
+  void RegisterEditorScripts();
+}
+
+int main(int argc, char** argv)
+{
   // Arguments setup
   args::ArgumentParser parser("This is the cengine project editor.");
   args::HelpFlag help(parser, "help", "Display this help menu", {'h', "help"});
@@ -156,7 +177,8 @@ int main(int argc, char **argv) {
     std::cerr << parser;
     return 1;
   }
-  if (!useCon.Get()) {
+  if (!useCon.Get())
+  {
     LeaveConsole();
   }
 
@@ -184,7 +206,8 @@ int main(int argc, char **argv) {
     for (const auto& script_info : Engine::Main::ScriptSystem::instance->All())
     {
       if (script_info == nullptr) continue;
-      SPDLOG_LOGGER_DEBUG(ENGINE_UTIL_LOGGER, "Registered script: {}, display name: {}", std::string(script_info->name), script_info->displayname);
+      SPDLOG_LOGGER_DEBUG(ENGINE_UTIL_LOGGER, "Registered script: {}, display name: {}", std::string(script_info->name),
+                          script_info->displayname);
     }
 #endif
   }

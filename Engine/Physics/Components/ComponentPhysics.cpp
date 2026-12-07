@@ -7,57 +7,70 @@
 using namespace Engine::Physics;
 using namespace Engine;
 
-void Physics::ComponentPhysics::BeginTick() {
+void Physics::ComponentPhysics::BeginTick()
+{
   if (auto o = object.lock())
     prevPos = o->GetPosition();
 }
 
-void Physics::ComponentPhysics::EndTick() {
-  if (auto o = object.lock()) {
+void Physics::ComponentPhysics::EndTick()
+{
+  if (auto o = object.lock())
+  {
     currPos = o->GetPosition();
     hasTickState = true;
   }
 }
-ComponentPhysics::ComponentPhysics()
-    : world_direction(PhysicsSystem::world_direction),
-      gravity_scale(PhysicsSystem::gravity_scale) {}
 
-glm::vec3 Physics::ComponentPhysics::GetRenderPosition() {
+ComponentPhysics::ComponentPhysics()
+  : world_direction(PhysicsSystem::world_direction),
+    gravity_scale(PhysicsSystem::gravity_scale)
+{
+}
+
+glm::vec3 Physics::ComponentPhysics::GetRenderPosition()
+{
   auto o = object.lock();
   if (!o)
     return glm::vec3(0.0f);
   if (!hasTickState || !PhysicsSystem::interpolateRendering ||
-      !Engine::Engine::isSimulationEnabled || !object.lock()->sceneobject.lock()->IsEnabled())
+    !Engine::Engine::isSimulationEnabled || !object.lock()->sceneobject.lock()->IsEnabled())
     return o->GetPosition();
   if (o->GetPosition() != currPos)
     return o->GetPosition();
   return glm::mix(prevPos, currPos, PhysicsSystem::GetInterpolationAlpha());
 }
-void ComponentPhysics::UpdatePhysics() {
+
+void ComponentPhysics::UpdatePhysics()
+{
   if (!processPhysics)
     return;
 
   auto wrld_dir =
-      useGlobalDirection ? PhysicsSystem::world_direction : world_direction;
+    useGlobalDirection ? PhysicsSystem::world_direction : world_direction;
   auto grv_scl =
-      useGlobalGravity ? PhysicsSystem::gravity_scale : gravity_scale;
+    useGlobalGravity ? PhysicsSystem::gravity_scale : gravity_scale;
 
   glm::vec3 gravityAccel = wrld_dir * grv_scl * PhysicsSystem::gravity_accel;
   velocities += gravityAccel * GetDeltaTime();
-  if (glm::length2(velocities) < 0.0009f) {
+  if (glm::length2(velocities) < 0.0009f)
+  {
     velocities = glm::vec3(0.0f);
   }
 }
 
-void Physics::ComponentPhysics::OnEnable() {
+void Physics::ComponentPhysics::OnEnable()
+{
   PhysicsSystem::RegisterCPhysics(this->shared_from_this());
 }
 
-void Physics::ComponentPhysics::OnDisable() {
+void Physics::ComponentPhysics::OnDisable()
+{
   PhysicsSystem::UnregisterCPhysics(this->shared_from_this());
 }
 
-void Physics::ComponentPhysics::ApplyForces() {
+void Physics::ComponentPhysics::ApplyForces()
+{
   auto o = object.lock();
   if (!o)
     return;
@@ -67,10 +80,11 @@ void Physics::ComponentPhysics::ApplyForces() {
   if (auto bb = o->GetComponent<ComponentBoundingBox>())
     bb->InvalidateBB();
 }
-void Physics::ComponentPhysics::ApplyImpulse(
-    const std::shared_ptr<ComponentPhysics> &B,
-    const std::shared_ptr<CollisionManifold> &M) {
 
+void Physics::ComponentPhysics::ApplyImpulse(
+  const std::shared_ptr<ComponentPhysics>& B,
+  const std::shared_ptr<CollisionManifold>& M)
+{
   float invMass1 = (mass > 0.0f) ? (1.0f / mass) : 0.0f;
   float invMass2 = (B && B->mass > 0.0f) ? (1.0f / B->mass) : 0.0f;
   float invMassSum = invMass1 + invMass2;
@@ -79,7 +93,7 @@ void Physics::ComponentPhysics::ApplyImpulse(
     return;
 
   glm::vec3 relativeVel =
-      (B ? B->GetVelocities() : glm::vec3(0.0f)) - GetVelocities();
+    (B ? B->GetVelocities() : glm::vec3(0.0f)) - GetVelocities();
   glm::vec3 relativeNorm = glm::normalize(M->normal);
 
   float velAlongNormal = glm::dot(relativeVel, relativeNorm);
@@ -90,12 +104,14 @@ void Physics::ComponentPhysics::ApplyImpulse(
   float e = B ? std::min(cor, B->cor) : cor;
 
   const float minBounceVel =
-      B ? std::max(bounceThreshold, B->bounceThreshold) : bounceThreshold;
-  if (std::abs(velAlongNormal) < minBounceVel) {
+    B ? std::max(bounceThreshold, B->bounceThreshold) : bounceThreshold;
+  if (std::abs(velAlongNormal) < minBounceVel)
+  {
     e = 0.0f;
   }
 
-  if (e == 0.0f && std::abs(velAlongNormal) < 0.1f) {
+  if (e == 0.0f && std::abs(velAlongNormal) < 0.1f)
+  {
     glm::vec3 v1 = GetVelocities();
     glm::vec3 normVel = relativeNorm * glm::dot(v1, relativeNorm);
     SetVelocities(v1 - normVel);
@@ -106,37 +122,43 @@ void Physics::ComponentPhysics::ApplyImpulse(
   glm::vec3 impulse = relativeNorm * j;
 
   this->Impulse(-impulse * invMass1);
-  if (B && invMass2 > 0.0f) {
+  if (B && invMass2 > 0.0f)
+  {
     B->Impulse(impulse * invMass2);
   }
 
   // Tangential / Friction Impulse
   relativeVel = (B ? B->GetVelocities() : glm::vec3(0.0f)) - GetVelocities();
   glm::vec3 tangent =
-      relativeVel - (relativeNorm * glm::dot(relativeVel, relativeNorm));
+    relativeVel - (relativeNorm * glm::dot(relativeVel, relativeNorm));
   float tangentSqLen = glm::dot(tangent, tangent);
 
-  if (tangentSqLen > 1e-6f) {
+  if (tangentSqLen > 1e-6f)
+  {
     tangent = glm::normalize(tangent);
     float jt = -glm::dot(relativeVel, tangent) / invMassSum;
 
     float frictionCoeff =
-        B ? std::sqrt(this->friction * B->friction) : this->friction;
+      B ? std::sqrt(this->friction * B->friction) : this->friction;
     float maxFriction = j * frictionCoeff;
     jt = std::clamp(jt, -maxFriction, maxFriction);
 
     glm::vec3 tangentImpulse = tangent * jt;
     this->Impulse(-tangentImpulse * invMass1);
-    if (B && invMass2 > 0.0f) {
+    if (B && invMass2 > 0.0f)
+    {
       B->Impulse(tangentImpulse * invMass2);
     }
   }
 }
-float Physics::ComponentPhysics::GetDeltaTime() {
+
+float Physics::ComponentPhysics::GetDeltaTime()
+{
   return 1 / PhysicsSystem::physics_framerate;
 }
 
-void Physics::CollisionManifold::ResetCollisionManifold() {
+void Physics::CollisionManifold::ResetCollisionManifold()
+{
   colliding = false;
   normal = glm::vec3(0, 0, 1);
   depth = FLT_MAX;

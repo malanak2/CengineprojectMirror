@@ -53,7 +53,7 @@ FetchContent_Declare(
         GIT_TAG v0.15.0
         GIT_SHALLOW TRUE
         GIT_SUBMODULES ""
-        GIT_PROGRESS   TRUE
+        GIT_PROGRESS TRUE
 )
 FetchContent_MakeAvailable(tracy)
 
@@ -126,7 +126,7 @@ if (UNIT_TESTING)
 
   file(GLOB IMGUI_TE_SOURCES CONFIGURE_DEPENDS "${IMGUI_TE_DIR}/*.cpp")
   file(GLOB IMGUI_TE_HEADERS CONFIGURE_DEPENDS "${IMGUI_TE_DIR}/*.h")
-else()
+else ()
   set(IMGUI_TE_SOURCES "")
 endif ()
 

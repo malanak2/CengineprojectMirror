@@ -5,11 +5,13 @@
 #include "Physics/Plane.hpp"
 #include "Physics/Ray.hpp"
 #include "Util/LoggerUtil.hpp"
+
 std::pair<double, double>
-Engine::Physics::OBB::GetInterval(const glm::vec3 &axis) const {
+Engine::Physics::OBB::GetInterval(const glm::vec3& axis) const
+{
   glm::vec3 vertex[8];
   glm::vec3 C = this->position; // OBB Center
-  glm::vec3 E = this->size;     // OBB Extents
+  glm::vec3 E = this->size; // OBB Extents
   auto o1 = this->orientation;
 
   glm::vec3 A[] = {o1[0], o1[1], o1[2]};
@@ -24,57 +26,70 @@ Engine::Physics::OBB::GetInterval(const glm::vec3 &axis) const {
   vertex[7] = C - A[0] * E[0] - A[1] * E[1] + A[2] * E[2];
   std::pair<double, double> result;
   result.first = result.second = glm::dot(axis, vertex[0]);
-  for (int i = 1; i < 8; ++i) {
+  for (int i = 1; i < 8; ++i)
+  {
     float projection = glm::dot(axis, vertex[i]);
     result.first = (projection < result.first) ? projection : result.first;
     result.second = (projection > result.second) ? projection : result.second;
   }
   return result;
 }
-bool Engine::Physics::OBB::OverlapOnAxis(const std::shared_ptr<OBB> &obb1,
-                                         const std::shared_ptr<OBB> &obb2,
-                                         const glm::vec3 &axis) const {
+
+bool Engine::Physics::OBB::OverlapOnAxis(const std::shared_ptr<OBB>& obb1,
+                                         const std::shared_ptr<OBB>& obb2,
+                                         const glm::vec3& axis) const
+{
   auto a = GetInterval(axis);
   auto b = obb2->GetInterval(axis);
   return ((b.first <= a.second) && (a.first <= b.second));
 }
-bool Engine::Physics::OBB::Collides(const std::shared_ptr<OBB> &other) {
+
+bool Engine::Physics::OBB::Collides(const std::shared_ptr<OBB>& other)
+{
   auto o1 = this->orientation;
   auto o2 = other->orientation;
-  std::vector<glm::vec3> test = {glm::vec3(o1[0][0], o1[0][1], o1[0][2]),
-                                 glm::vec3(o1[1][0], o1[1][1], o1[1][2]),
-                                 glm::vec3(o1[2][0], o1[2][1], o1[2][2]),
-                                 glm::vec3(o2[0][0], o2[0][1], o2[0][2]),
-                                 glm::vec3(o2[1][0], o2[1][1], o2[1][2]),
-                                 glm::vec3(o2[2][0], o2[2][1], o2[2][2]),
-                                 {},
-                                 {},
-                                 {},
-                                 {},
-                                 {},
-                                 {},
-                                 {},
-                                 {},
-                                 {},
-                                 {}};
+  std::vector<glm::vec3> test = {
+    glm::vec3(o1[0][0], o1[0][1], o1[0][2]),
+    glm::vec3(o1[1][0], o1[1][1], o1[1][2]),
+    glm::vec3(o1[2][0], o1[2][1], o1[2][2]),
+    glm::vec3(o2[0][0], o2[0][1], o2[0][2]),
+    glm::vec3(o2[1][0], o2[1][1], o2[1][2]),
+    glm::vec3(o2[2][0], o2[2][1], o2[2][2]),
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {}
+  };
 
-  for (int i = 0; i < 3; ++i) {
-    for (int j = 0; j < 3; ++j) {
+  for (int i = 0; i < 3; ++i)
+  {
+    for (int j = 0; j < 3; ++j)
+    {
       test[6 + i * 3 + j] = glm::cross(test[i], test[3 + j]);
     }
   }
-  for (int i = 0; i < 15; ++i) {
-    if (!OverlapOnAxis(this->shared_from_this(), other, test[i])) {
+  for (int i = 0; i < 15; ++i)
+  {
+    if (!OverlapOnAxis(this->shared_from_this(), other, test[i]))
+    {
       return false; // Seperating axis found
     }
   }
   return true; // Seperating axis not found
 }
-std::vector<glm::vec3> Engine::Physics::OBB::GetVertices() {
+
+std::vector<glm::vec3> Engine::Physics::OBB::GetVertices()
+{
   std::vector<glm::vec3> v;
   v.resize(8);
   glm::vec3 C = position; // OBB Center
-  glm::vec3 E = size;     // OBB Extents
+  glm::vec3 E = size; // OBB Extents
   auto o = glm::transpose(orientation);
 
   glm::vec3 A[] = {o[0], o[1], o[2]};
@@ -89,20 +104,26 @@ std::vector<glm::vec3> Engine::Physics::OBB::GetVertices() {
   v[7] = C - A[0] * E[0] - A[1] * E[1] + A[2] * E[2];
   return v;
 }
-std::vector<Engine::Physics::Line> Engine::Physics::OBB::GetEdges() {
+
+std::vector<Engine::Physics::Line> Engine::Physics::OBB::GetEdges()
+{
   std::vector<Line> result;
   result.reserve(12);
   std::vector<glm::vec3> v = GetVertices();
-  int index[][2] = {// Indices of edge-vertices
-                    {6, 1}, {6, 3}, {6, 4}, {2, 7}, {2, 5}, {2, 0},
-                    {0, 1}, {0, 3}, {7, 1}, {7, 4}, {4, 5}, {5, 3}};
-  for (int j = 0; j < 12; ++j) {
+  int index[][2] = {
+    // Indices of edge-vertices
+    {6, 1}, {6, 3}, {6, 4}, {2, 7}, {2, 5}, {2, 0},
+    {0, 1}, {0, 3}, {7, 1}, {7, 4}, {4, 5}, {5, 3}
+  };
+  for (int j = 0; j < 12; ++j)
+  {
     result.push_back(Line(v[index[j][0]], v[index[j][1]]));
   }
   return result;
 }
-std::vector<Engine::Physics::Plane> Engine::Physics::OBB::GetPlanes() {
 
+std::vector<Engine::Physics::Plane> Engine::Physics::OBB::GetPlanes()
+{
   glm::vec3 c = position;
   glm::vec3 e = size;
   auto o = glm::transpose(orientation);
@@ -118,30 +139,40 @@ std::vector<Engine::Physics::Plane> Engine::Physics::OBB::GetPlanes() {
   result[5] = Plane(a[2] * -1.0f, -glm::dot(a[2], (c - a[2] * e.z)));
   return result;
 }
+
 std::pair<bool, glm::vec3> Engine::Physics::OBB::ClipToPlane(Plane plane,
-                                                             Line line) {
+                                                             Line line)
+{
   glm::vec3 ab = line.end - line.start;
   float nAB = glm::dot(plane.normal, ab);
-  if (CMP(nAB, 0)) {
+  if (CMP(nAB, 0))
+  {
     return std::make_pair<bool, glm::vec3>(false, glm::vec3());
   }
   float nA = glm::dot(plane.normal, line.start);
   float t = (plane.distance - nA) / nAB;
-  if (t >= 0.0f && t <= 1.0f) {
+  if (t >= 0.0f && t <= 1.0f)
+  {
     return std::make_pair<bool, glm::vec3>(true, line.start + ab * t);
   }
   return std::make_pair<bool, glm::vec3>(false, glm::vec3());
 }
+
 std::vector<glm::vec3>
-Engine::Physics::OBB::ClipEdgesToOBB(std::vector<Line> edges) {
+Engine::Physics::OBB::ClipEdgesToOBB(std::vector<Line> edges)
+{
   std::vector<glm::vec3> result;
   result.reserve(edges.size());
-  const std::vector<Plane> &planes = GetPlanes();
-  for (int i = 0; i < planes.size(); ++i) {
-    for (int j = 0; j < edges.size(); ++j) {
+  const std::vector<Plane>& planes = GetPlanes();
+  for (int i = 0; i < planes.size(); ++i)
+  {
+    for (int j = 0; j < edges.size(); ++j)
+    {
       auto res = ClipToPlane(planes[i], edges[j]);
-      if (res.first) {
-        if (PointInOBB(res.second)) {
+      if (res.first)
+      {
+        if (PointInOBB(res.second))
+        {
           result.push_back(res.second);
         }
       }
@@ -149,13 +180,15 @@ Engine::Physics::OBB::ClipEdgesToOBB(std::vector<Line> edges) {
   }
   return result;
 }
+
 std::pair<bool, float>
 Engine::Physics::OBB::PenetrationDepth(std::shared_ptr<OBB> o2,
-                                       glm::vec3 axis) {
-
+                                       glm::vec3 axis)
+{
   auto i1 = GetInterval(glm::normalize(axis));
   auto i2 = o2->GetInterval(glm::normalize(axis));
-  if (!((i2.first <= i1.second) && (i1.first <= i2.second))) {
+  if (!((i2.first <= i1.second) && (i1.first <= i2.second)))
+  {
     return std::pair<bool, float>(false, 0.0f);
   }
   float len1 = i1.second - i1.first;
@@ -166,9 +199,10 @@ Engine::Physics::OBB::PenetrationDepth(std::shared_ptr<OBB> o2,
   return std::make_pair<bool, float>(i2.first < i1.first,
                                      (len1 + len2) - length);
 }
-std::shared_ptr<Engine::Physics::CollisionManifold>
-Engine::Physics::OBB::FindCollisionFeatures(std::shared_ptr<OBB> B) {
 
+std::shared_ptr<Engine::Physics::CollisionManifold>
+Engine::Physics::OBB::FindCollisionFeatures(std::shared_ptr<OBB> B)
+{
   auto result = std::make_shared<CollisionManifold>();
   result->ResetCollisionManifold();
 
@@ -184,8 +218,10 @@ Engine::Physics::OBB::FindCollisionFeatures(std::shared_ptr<OBB> B) {
   test[4] = glm::vec3(o2[1][0], o2[1][1], o2[1][2]);
   test[5] = glm::vec3(o2[2][0], o2[2][1], o2[2][2]);
 
-  for (int i = 0; i < 3; ++i) {
-    for (int j = 0; j < 3; ++j) {
+  for (int i = 0; i < 3; ++i)
+  {
+    for (int j = 0; j < 3; ++j)
+    {
       test[6 + i * 3 + j] = glm::cross(test[i], test[3 + j]);
     }
   }
@@ -194,7 +230,8 @@ Engine::Physics::OBB::FindCollisionFeatures(std::shared_ptr<OBB> B) {
   int bestAxis = -1;
   glm::vec3 bestNormalizedAxis(0.0f);
 
-  for (int i = 0; i < 15; ++i) {
+  for (int i = 0; i < 15; ++i)
+  {
     float lenSq = glm::dot(test[i], test[i]);
     if (lenSq < 0.0001f)
       continue; // Skip parallel edges
@@ -206,7 +243,8 @@ Engine::Physics::OBB::FindCollisionFeatures(std::shared_ptr<OBB> B) {
       return result; // separating axis
 
     // Orient the axis from this -> B using the box centres, not interval starts
-    if (glm::dot(B->position - position, axis) < 0.0f) {
+    if (glm::dot(B->position - position, axis) < 0.0f)
+    {
       axis = -axis;
       i1 = {-i1.second, -i1.first};
       i2 = {-i2.second, -i2.first};
@@ -217,7 +255,8 @@ Engine::Physics::OBB::FindCollisionFeatures(std::shared_ptr<OBB> B) {
     if (depth <= 0.0f)
       return result;
 
-    if (depth < result->depth) {
+    if (depth < result->depth)
+    {
       result->depth = depth;
       bestAxis = i;
       bestNormalizedAxis = axis;
@@ -238,16 +277,19 @@ Engine::Physics::OBB::FindCollisionFeatures(std::shared_ptr<OBB> B) {
 
   auto interval = GetInterval(axis);
   float distance =
-      (interval.second - interval.first) * 0.5f - result->depth * 0.5f;
+    (interval.second - interval.first) * 0.5f - result->depth * 0.5f;
   glm::vec3 pointOnPlane = position + axis * distance;
 
-  for (int i = static_cast<int>(result->contacts.size()) - 1; i >= 0; --i) {
+  for (int i = static_cast<int>(result->contacts.size()) - 1; i >= 0; --i)
+  {
     glm::vec3 contact = result->contacts[i];
     result->contacts[i] =
-        contact + (axis * glm::dot(axis, pointOnPlane - contact));
-    for (int j = static_cast<int>(result->contacts.size()) - 1; j > i; --j) {
+      contact + (axis * glm::dot(axis, pointOnPlane - contact));
+    for (int j = static_cast<int>(result->contacts.size()) - 1; j > i; --j)
+    {
       if (glm::dot(result->contacts[j] - result->contacts[i],
-                   result->contacts[j] - result->contacts[i]) < 0.0001f) {
+                   result->contacts[j] - result->contacts[i]) < 0.0001f)
+      {
         result->contacts.erase(result->contacts.begin() + j);
         break;
       }
@@ -259,36 +301,45 @@ Engine::Physics::OBB::FindCollisionFeatures(std::shared_ptr<OBB> B) {
   return result;
 }
 
-bool Engine::Physics::OBB::PointInOBB(glm::vec3 point) {
+bool Engine::Physics::OBB::PointInOBB(glm::vec3 point)
+{
   glm::vec3 dir = point - position;
   auto ori = glm::transpose(orientation);
 
-  for (int i = 0; i < 3; ++i) {
+  for (int i = 0; i < 3; ++i)
+  {
     glm::vec3 axis = glm::vec3(ori[i][0], ori[i][1], ori[i][2]);
     float distance = glm::dot(dir, axis);
-    if (std::abs(distance) > size[i]) {
+    if (std::abs(distance) > size[i])
+    {
       return false;
     }
   }
   return true;
 }
 
-void Engine::Physics::ComponentBoundingBox::OnEnable() {
+void Engine::Physics::ComponentBoundingBox::OnEnable()
+{
   PhysicsSystem::RegisterBBox(this->shared_from_this());
 }
-void Engine::Physics::ComponentBoundingBox::OnDisable() {
+
+void Engine::Physics::ComponentBoundingBox::OnDisable()
+{
   PhysicsSystem::UnregisterBBox(this->shared_from_this());
 }
+
 void Engine::Physics::ComponentBoundingBox::Update() { InvalidateBB(); }
+
 std::shared_ptr<Engine::Physics::OBB>
-Engine::Physics::ComponentBoundingBox::GetOBB() {
+Engine::Physics::ComponentBoundingBox::GetOBB()
+{
   auto o = object.lock();
   if (!o)
     return nullptr;
   const glm::vec3 pos = o->GetPosition() + o->GetRotation() * position_offset;
   const glm::quat rot = glm::normalize(o->GetRotation() * orientation_offset);
   if (obb != nullptr && pos == cachedPos && rot == cachedRot &&
-      size == cachedSize)
+    size == cachedSize)
     return obb;
   auto n = std::make_shared<OBB>();
   n->position = pos;

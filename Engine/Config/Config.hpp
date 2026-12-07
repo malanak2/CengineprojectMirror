@@ -4,12 +4,15 @@
 #pragma once
 #include <memory>
 #include <string>
+
 //!
 //! @brief Here lives the configuraion of the engine
 //!
-class Config {
+class Config
+{
 public:
-  class Graphics {
+  class Graphics
+  {
   public:
     //!
     //! @enableAntiAliasing Whether anti-aliasing is enabled
@@ -36,15 +39,20 @@ public:
     //!
     bool renderBoundingBox;
   };
-  class Defaults {
+
+  class Defaults
+  {
   public:
     std::string StartupScenePath;
     std::string InputPath;
   };
-  class Window {
+
+  class Window
+  {
   public:
     std::string title;
   };
+
   std::unique_ptr<Graphics> graphics;
   std::unique_ptr<Window> window;
   std::unique_ptr<Defaults> defaults;

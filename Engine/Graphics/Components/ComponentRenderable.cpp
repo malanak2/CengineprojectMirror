@@ -14,14 +14,16 @@ using namespace Engine::Graphics;
 
 void ComponentRenderable::EarlySetup() { EnsureLoaded(); }
 
-void ComponentRenderable::EnsureLoaded() {
+void ComponentRenderable::EnsureLoaded()
+{
   if (loaded)
     return;
   loaded = true;
   LoadResources();
 }
 
-void ComponentRenderable::LoadResources() {
+void ComponentRenderable::LoadResources()
+{
   ZoneScoped;
   const bool wasRegistered = !registeredMaterial.expired();
   UnregisterFromMaterial();
@@ -29,7 +31,8 @@ void ComponentRenderable::LoadResources() {
   model = Model::Create(GetModelPath());
   material = Material::Create(GetMaterialPath());
 
-  if (!material || !material->usable) {
+  if (!material || !material->usable)
+  {
     SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER, "Failed to load material at {}",
                         GetMaterialPath());
     return;
@@ -75,13 +78,15 @@ void ComponentRenderable::SetMeshEnabled(const std::string& meshName,
   }
 }
 
-bool ComponentRenderable::IsValid() {
+bool ComponentRenderable::IsValid()
+{
   if (!material || !material->usable)
     return false;
   return !model || model->isValid;
 }
 
-json ComponentRenderable::ToJson() const {
+json ComponentRenderable::ToJson() const
+{
   JsonFileBase jb;
   RenderableDataJson j;
   j.disabled_meshes = this->disabled_meshes;

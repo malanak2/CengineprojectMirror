@@ -9,22 +9,22 @@
 
 #include "ScriptSystem.hpp"
 
-namespace Engine {
-namespace Graphics {
+namespace Engine
+{
+  namespace Graphics
+  {
+    class [[=Attr::Script{}]] ComponentSocket : public IComponent
+    {
+      REGISTER_CLASS(ComponentSocket);
 
+    public:
+      void Update() override;
 
-class [[=Attr::Script{}]] ComponentSocket : public IComponent {
-  REGISTER_CLASS(ComponentSocket);
-
-public:
-  void Update() override;
-
-  [[=Attr::Serialize{}]]std::string target_object;
-  [[=Attr::Serialize{}]]std::string target_bone;
-  [[=Attr::Serialize{}]]glm::vec3 offset_position = glm::vec3(0.0f);
-  [[=Attr::Serialize{}]]glm::vec3 offset_rotation = glm::vec3(0.0f); // Euler in degrees
-  [[=Attr::Serialize{}]]glm::vec3 offset_scale = glm::vec3(1.0f);
-};
-
-} // namespace Graphics
+      [[=Attr::Serialize{}]] std::string target_object;
+      [[=Attr::Serialize{}]] std::string target_bone;
+      [[=Attr::Serialize{}]] glm::vec3 offset_position = glm::vec3(0.0f);
+      [[=Attr::Serialize{}]] glm::vec3 offset_rotation = glm::vec3(0.0f); // Euler in degrees
+      [[=Attr::Serialize{}]] glm::vec3 offset_scale = glm::vec3(1.0f);
+    };
+  } // namespace Graphics
 } // namespace Engine

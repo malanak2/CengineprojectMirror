@@ -12,11 +12,11 @@ float PhysicsSystem::accumulator = 0;
 
 std::vector<std::shared_ptr<ComponentPhysics>> PhysicsSystem::cphysics = {};
 std::vector<std::shared_ptr<ComponentBoundingBox>>
-    PhysicsSystem::boundingBoxes = {};
+PhysicsSystem::boundingBoxes = {};
 std::vector<std::pair<std::pair<std::shared_ptr<ComponentPhysics>,
                                 std::shared_ptr<ComponentPhysics>>,
                       std::shared_ptr<CollisionManifold>>>
-    PhysicsSystem::collisions = {};
+PhysicsSystem::collisions = {};
 
 float PhysicsSystem::LinearProjectionPercent = 0.45f;
 float PhysicsSystem::PenetrationSlack = 0.01f;
@@ -27,18 +27,20 @@ int PhysicsSystem::tickCount = 0;
 float PhysicsSystem::tickWindow = 0;
 
 std::map<PhysicsSystem::ContactKey, PhysicsSystem::Contact>
-    PhysicsSystem::previousContacts;
+PhysicsSystem::previousContacts;
 std::map<PhysicsSystem::ContactKey, PhysicsSystem::Contact>
-    PhysicsSystem::currentContacts;
+PhysicsSystem::currentContacts;
 
 bool PhysicsSystem::ReportContact(
-    const std::shared_ptr<ComponentBoundingBox> &a,
-    const std::shared_ptr<ComponentBoundingBox> &b, bool trigger) {
-  ContactKey key = std::less<const ComponentBoundingBox *>{}(a.get(), b.get())
-                       ? ContactKey{a.get(), b.get()}
-                       : ContactKey{b.get(), a.get()};
+  const std::shared_ptr<ComponentBoundingBox>& a,
+  const std::shared_ptr<ComponentBoundingBox>& b, bool trigger)
+{
+  ContactKey key = std::less<const ComponentBoundingBox*>{}(a.get(), b.get())
+                     ? ContactKey{a.get(), b.get()}
+                     : ContactKey{b.get(), a.get()};
   auto [it, inserted] = currentContacts.try_emplace(key);
-  if (inserted) {
+  if (inserted)
+  {
     it->second.a = a;
     it->second.b = b;
     it->second.trigger = trigger;
@@ -47,42 +49,55 @@ bool PhysicsSystem::ReportContact(
 }
 
 void PhysicsSystem::FireContactEvent(
-    const std::shared_ptr<ComponentBoundingBox> &self,
-    const std::shared_ptr<ComponentBoundingBox> &other, ContactEvent type,
-    bool trigger) {
-  auto &cb = trigger ? (type == ContactEvent::Enter  ? self->OnTriggerEnter
-                        : type == ContactEvent::Stay ? self->OnTrigger
-                                                     : self->OnTriggerLeave)
-                     : (type == ContactEvent::Enter  ? self->OnCollisionEnter
-                        : type == ContactEvent::Stay ? self->OnCollision
-                                                     : self->OnCollisionLeave);
-  if (cb) {
+  const std::shared_ptr<ComponentBoundingBox>& self,
+  const std::shared_ptr<ComponentBoundingBox>& other, ContactEvent type,
+  bool trigger)
+{
+  auto& cb = trigger
+               ? (type == ContactEvent::Enter
+                    ? self->OnTriggerEnter
+                    : type == ContactEvent::Stay
+                    ? self->OnTrigger
+                    : self->OnTriggerLeave)
+               : (type == ContactEvent::Enter
+                    ? self->OnCollisionEnter
+                    : type == ContactEvent::Stay
+                    ? self->OnCollision
+                    : self->OnCollisionLeave);
+  if (cb)
+  {
     auto copy = cb;
     copy(other);
   }
 }
 
-void PhysicsSystem::DispatchContactEvents() {
+void PhysicsSystem::DispatchContactEvents()
+{
   constexpr int LEAVE_GRACE_TICKS = 3;
 
-  struct Pending {
+  struct Pending
+  {
     std::shared_ptr<ComponentBoundingBox> a, b;
     ContactEvent type;
     bool trigger;
   };
   std::vector<Pending> pending;
-  auto add = [&](const Contact &c, ContactEvent type) {
+  auto add = [&](const Contact& c, ContactEvent type)
+  {
     auto a = c.a.lock();
     auto b = c.b.lock();
     if (a && b)
       pending.push_back({a, b, type, c.trigger});
   };
 
-  for (auto &[key, c] : currentContacts) {
-    add(c, previousContacts.contains(key) ? ContactEvent::Stay
-                                          : ContactEvent::Enter);
+  for (auto& [key, c] : currentContacts)
+  {
+    add(c, previousContacts.contains(key)
+             ? ContactEvent::Stay
+             : ContactEvent::Enter);
   }
-  for (auto &[key, c] : previousContacts) {
+  for (auto& [key, c] : previousContacts)
+  {
     if (currentContacts.contains(key))
       continue;
     Contact carried = c;
@@ -95,27 +110,33 @@ void PhysicsSystem::DispatchContactEvents() {
   previousContacts = std::move(currentContacts);
   currentContacts.clear();
 
-  for (auto &p : pending) {
+  for (auto& p : pending)
+  {
     FireContactEvent(p.a, p.b, p.type, p.trigger);
     FireContactEvent(p.b, p.a, p.type, p.trigger);
   }
 }
 
 bool PhysicsSystem::interpolateRendering = true;
-float PhysicsSystem::GetInterpolationAlpha() {
+
+float PhysicsSystem::GetInterpolationAlpha()
+{
   const float step = 1.0f / physics_framerate;
   return std::clamp(accumulator / step, 0.0f, 1.0f);
 }
 
 void Engine::Physics::PhysicsSystem::RegisterCPhysics(
-    std::shared_ptr<ComponentPhysics> c) {
+  std::shared_ptr<ComponentPhysics> c)
+{
   cphysics.insert(cphysics.end(), c);
 }
 
 void Engine::Physics::PhysicsSystem::UnregisterCPhysics(
-    std::shared_ptr<ComponentPhysics> c) {
+  std::shared_ptr<ComponentPhysics> c)
+{
   auto pos = std::ranges::find(cphysics, c);
-  if (pos == cphysics.end()) {
+  if (pos == cphysics.end())
+  {
     SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER,
                         "Tried to unregister nonexistent CPhysics({})", c->object.lock()->sceneobject.lock()->_name);
     return;
@@ -124,39 +145,49 @@ void Engine::Physics::PhysicsSystem::UnregisterCPhysics(
 }
 
 void Engine::Physics::PhysicsSystem::RegisterBBox(
-    std::shared_ptr<ComponentBoundingBox> c) {
+  std::shared_ptr<ComponentBoundingBox> c)
+{
   boundingBoxes.insert(boundingBoxes.end(), c);
 }
 
 void Engine::Physics::PhysicsSystem::UnregisterBBox(
-    std::shared_ptr<ComponentBoundingBox> c) {
+  std::shared_ptr<ComponentBoundingBox> c)
+{
   auto pos = std::find(boundingBoxes.begin(), boundingBoxes.end(), c);
-  if (pos == boundingBoxes.end()) {
+  if (pos == boundingBoxes.end())
+  {
     SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER,
-                        "Tried to unregister nonexistent bounding box ({})", c->object.lock()->sceneobject.lock()->_name);
+                        "Tried to unregister nonexistent bounding box ({})",
+                        c->object.lock()->sceneobject.lock()->_name);
     TracyLogString(tracy::MessageSeverity::Trace, 0xFF, 32, "Bounding box");
     return;
   }
   boundingBoxes.erase(pos);
   std::vector<std::pair<std::shared_ptr<ComponentBoundingBox>, bool>> leaving;
-  for (auto it = previousContacts.begin(); it != previousContacts.end();) {
-    if (it->first.first == c.get() || it->first.second == c.get()) {
+  for (auto it = previousContacts.begin(); it != previousContacts.end();)
+  {
+    if (it->first.first == c.get() || it->first.second == c.get())
+    {
       auto a = it->second.a.lock();
       auto b = it->second.b.lock();
       auto other = (a == c) ? b : a;
       if (other)
         leaving.push_back({other, it->second.trigger});
       it = previousContacts.erase(it); // also stops a reused address matching
-    } else {
+    }
+    else
+    {
       ++it;
     }
   }
-  for (auto &[other, trigger] : leaving)
+  for (auto& [other, trigger] : leaving)
     FireContactEvent(other, c, ContactEvent::Leave, trigger);
 }
+
 void PhysicsSystem::ApplyStaticImpulse(
-    const std::shared_ptr<ComponentPhysics> &body,
-    const std::shared_ptr<CollisionManifold> &M) {
+  const std::shared_ptr<ComponentPhysics>& body,
+  const std::shared_ptr<CollisionManifold>& M)
+{
   if (body->mass <= 0.0f)
     return;
 
@@ -173,7 +204,8 @@ void PhysicsSystem::ApplyStaticImpulse(
 
   glm::vec3 vt = v - n * glm::dot(v, n);
   float vtLen = glm::length(vt);
-  if (vtLen > 1e-5f) {
+  if (vtLen > 1e-5f)
+  {
     float maxDv = body->friction * dvn;
     float dvt = std::min(vtLen, maxDv);
     v -= (vt / vtLen) * dvt;
@@ -182,11 +214,13 @@ void PhysicsSystem::ApplyStaticImpulse(
   body->SetVelocities(v);
 }
 
-void Engine::Physics::PhysicsSystem::ProcessPhysics() {
+void Engine::Physics::PhysicsSystem::ProcessPhysics()
+{
   const float frameDelta = Engine::GetDeltaTime();
   accumulator += std::min(frameDelta, 0.25f);
   float physdelta = 1 / physics_framerate;
-  while (accumulator >= physdelta) {
+  while (accumulator >= physdelta)
+  {
     ZoneScoped;
     phystick();
     accumulator -= physdelta;
@@ -194,22 +228,27 @@ void Engine::Physics::PhysicsSystem::ProcessPhysics() {
   }
 
   tickWindow += frameDelta;
-  if (tickWindow >= 0.5f) {
+  if (tickWindow >= 0.5f)
+  {
     currentTicksPerSecond = tickCount / tickWindow;
     tickCount = 0;
     tickWindow = 0;
   }
 }
-void Engine::Physics::PhysicsSystem::phystick() {
+
+void Engine::Physics::PhysicsSystem::phystick()
+{
   ZoneScoped;
-  for (size_t i = 0, size = cphysics.size(); i < size; ++i) {
+  for (size_t i = 0, size = cphysics.size(); i < size; ++i)
+  {
     cphysics[i]->BeginTick();
     cphysics[i]->UpdatePhysics();
   }
   collisions.clear();
   currentContacts.clear();
 
-  for (size_t i = 0, cSize = cphysics.size(); i < cSize; ++i) {
+  for (size_t i = 0, cSize = cphysics.size(); i < cSize; ++i)
+  {
     auto physObj = cphysics[i]->object.lock();
     if (!physObj)
       continue;
@@ -222,7 +261,8 @@ void Engine::Physics::PhysicsSystem::phystick() {
     if (!m1)
       continue;
 
-    for (size_t j = 0, bSize = boundingBoxes.size(); j < bSize; ++j) {
+    for (size_t j = 0, bSize = boundingBoxes.size(); j < bSize; ++j)
+    {
       if (boundingBoxes[j] == physBBoxComp)
         continue;
 
@@ -232,47 +272,56 @@ void Engine::Physics::PhysicsSystem::phystick() {
 
       auto result = m1->FindCollisionFeatures(m2);
 
-      if (result && result->colliding) {
-        
+      if (result && result->colliding)
+      {
         const bool trigger =
-            physBBoxComp->isTrigger || boundingBoxes[j]->isTrigger;
+          physBBoxComp->isTrigger || boundingBoxes[j]->isTrigger;
         // Deduplicate
-        if (!ReportContact(physBBoxComp, boundingBoxes[j], trigger)) {
+        if (!ReportContact(physBBoxComp, boundingBoxes[j], trigger))
+        {
           continue;
         }
         if (trigger)
           continue;
         std::shared_ptr<ComponentPhysics> otherPhysics = nullptr;
         auto otherObj = boundingBoxes[j]->object.lock();
-        if (otherObj) {
+        if (otherObj)
+        {
           otherPhysics = otherObj->GetComponent<ComponentPhysics>();
         }
 
         collisions.push_back(
-            std::make_pair(std::make_pair(cphysics[i], otherPhysics), result));
+          std::make_pair(std::make_pair(cphysics[i], otherPhysics), result));
       }
     }
   }
 
-  for (int k = 0; k < ImpulseIteration; ++k) {
-    for (size_t i = 0; i < collisions.size(); ++i) {
-      auto &p = collisions[i];
+  for (int k = 0; k < ImpulseIteration; ++k)
+  {
+    for (size_t i = 0; i < collisions.size(); ++i)
+    {
+      auto& p = collisions[i];
       auto m1 = p.first.first;
       auto m2 = p.first.second;
       auto manifold = p.second;
 
-      if (m2) {
+      if (m2)
+      {
         m1->ApplyImpulse(m2, manifold);
-      } else {
+      }
+      else
+      {
         ApplyStaticImpulse(m1, manifold);
       }
     }
   }
-  for (size_t i = 0, size = cphysics.size(); i < size; ++i) {
+  for (size_t i = 0, size = cphysics.size(); i < size; ++i)
+  {
     cphysics[i]->ApplyForces();
   }
-  for (size_t i = 0, size = collisions.size(); i < size; ++i) {
-    auto &p = collisions[i];
+  for (size_t i = 0, size = collisions.size(); i < size; ++i)
+  {
+    auto& p = collisions[i];
     auto m1 = p.first.first;
     auto m2 = p.first.second;
     auto manifold = p.second;
@@ -295,7 +344,8 @@ void Engine::Physics::PhysicsSystem::phystick() {
     glm::vec3 correction = norm * (depth / totalInvMass) * PERCENT;
 
     auto om1 = m1->object.lock();
-    if (om1 && invMass1 > 0.0f) {
+    if (om1 && invMass1 > 0.0f)
+    {
       om1->AddPosition(-correction * invMass1);
       glm::vec3 v1 = m1->GetVelocities();
       float vNorm = glm::dot(v1, norm);
@@ -305,16 +355,19 @@ void Engine::Physics::PhysicsSystem::phystick() {
         bbox->InvalidateBB();
     }
 
-    if (m2) {
+    if (m2)
+    {
       auto om2 = m2->object.lock();
-      if (om2 && invMass2 > 0.0f) {
+      if (om2 && invMass2 > 0.0f)
+      {
         om2->AddPosition(correction * invMass2);
         if (auto bbox = om2->GetComponent<ComponentBoundingBox>())
           bbox->InvalidateBB();
       }
     }
   }
-  for (size_t i = 0, size = cphysics.size(); i < size; ++i) {
+  for (size_t i = 0, size = cphysics.size(); i < size; ++i)
+  {
     cphysics[i]->EndTick();
   }
   DispatchContactEvents();

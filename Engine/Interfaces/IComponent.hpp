@@ -7,79 +7,88 @@
 #include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
-namespace Engine {
-class Object;
-struct ComponentJson {
-public:
-  std::string name;
-  json data;
-};
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ComponentJson, name, data);
-//!
-//! @brief Default interface for components
-//!
-class IComponent : public IJson, public IIdentifiable {
-public:
-  virtual ~IComponent() = default;
+
+namespace Engine
+{
+  class Object;
+
+  struct ComponentJson
+  {
+  public:
+    std::string name;
+    json data;
+  };
+
+  NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ComponentJson, name, data);
 
   //!
-  //! @brief Pre-Setup, allways runs
+  //! @brief Default interface for components
   //!
-  //!
-  virtual void EarlySetup();
-  //!
-  //! @brief Called on setup
-  //!
-  //!
-  virtual void Setup();
-  //!
-  //! @brief Called every frame
-  //!
-  //!
-  virtual void Update();
-  //!
-  //! @brief Called every fixedUpdate
-  //!
-  //!
-  virtual void FixedUpdate();
-  //!
-  //! @brief Called when component is removed / on program end
-  //!
-  //!
-  virtual void End();
-  //!
-  //! @brief Post-End, allways runs
-  //!
-  //!
-  virtual void LateEnd();
-  
-  //!
-  //! @brief Called when object enabled
-  //!
-  virtual void OnEnable();
+  class IComponent : public IJson, public IIdentifiable
+  {
+  public:
+    virtual ~IComponent() = default;
 
-  //!
-  //! @brief Called when object disabled
-  //!
-  virtual void OnDisable();
-  virtual float GetDeltaTime();
+    //!
+    //! @brief Pre-Setup, allways runs
+    //!
+    //!
+    virtual void EarlySetup();
+    //!
+    //! @brief Called on setup
+    //!
+    //!
+    virtual void Setup();
+    //!
+    //! @brief Called every frame
+    //!
+    //!
+    virtual void Update();
+    //!
+    //! @brief Called every fixedUpdate
+    //!
+    //!
+    virtual void FixedUpdate();
+    //!
+    //! @brief Called when component is removed / on program end
+    //!
+    //!
+    virtual void End();
+    //!
+    //! @brief Post-End, allways runs
+    //!
+    //!
+    virtual void LateEnd();
 
-  virtual void SetObject(const std::shared_ptr<Object> &object);
+    //!
+    //! @brief Called when object enabled
+    //!
+    virtual void OnEnable();
 
-  //!
-  //! @object Pointer to the object this is assigned to
-  //!
-  std::weak_ptr<Object> object;
+    //!
+    //! @brief Called when object disabled
+    //!
+    virtual void OnDisable();
+    virtual float GetDeltaTime();
 
-  //!
-  //! @brief Returns whether a component is valid (whether any errors were
-  //! encountered)
-  //!
-  //! @return .
-  //!
-  virtual bool IsValid() { return true; }
-  json ToJson() const override {return {};}
-  void FromJson(json& js) override {}
-  
-};
+    virtual void SetObject(const std::shared_ptr<Object>& object);
+
+    //!
+    //! @object Pointer to the object this is assigned to
+    //!
+    std::weak_ptr<Object> object;
+
+    //!
+    //! @brief Returns whether a component is valid (whether any errors were
+    //! encountered)
+    //!
+    //! @return .
+    //!
+    virtual bool IsValid() { return true; }
+    json ToJson() const override { return {}; }
+
+    void FromJson(json& js) override
+    {
+    }
+  };
 } // namespace Engine

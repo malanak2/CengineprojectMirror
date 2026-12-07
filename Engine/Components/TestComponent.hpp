@@ -6,22 +6,25 @@
 
 #include "ScriptSystem.hpp"
 
-namespace Engine {
+namespace Engine
+{
+  class TestComponentJson
+  {
+  public:
+    int amount;
+  };
 
-class TestComponentJson {
-public:
-  int amount;
-};
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(TestComponentJson, amount);
+  NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(TestComponentJson, amount);
 
-class [[=Attr::Script{}]] TestComponent : public IComponent {
-  REGISTER_CLASS(TestComponent);
+  class [[=Attr::Script{}]] TestComponent : public IComponent
+  {
+    REGISTER_CLASS(TestComponent);
 
-public:
-  void Update() override;
+  public:
+    void Update() override;
 
-  [[=Attr::Serialize{}]][[=Attr::Editor{}]]float amount = 0;
+    [[=Attr::Serialize{}]][[=Attr::Editor{}]] float amount = 0;
 
-private:
-};
+  private:
+  };
 } // namespace Engine

@@ -5,20 +5,24 @@
 #include <memory>
 #include <vector>
 
-namespace Editor {
-class WindowToggles : public Window {
-public:
-  std::string GetName() override { return "WindowToggles"; }
+namespace Editor
+{
+  class WindowToggles : public Window
+  {
+  public:
+    std::string GetName() override { return "WindowToggles"; }
 
-  std::vector<std::shared_ptr<Window>> *windows;
+    std::vector<std::shared_ptr<Window>>* windows;
 
-protected:
-  void draw() override {
-    ImGui::Begin("WindowToggles");
-    for (const auto &w : *windows) {
-      ImGui::Checkbox(w->GetName().c_str(), &w->isOpen);
+  protected:
+    void draw() override
+    {
+      ImGui::Begin("WindowToggles");
+      for (const auto& w : *windows)
+      {
+        ImGui::Checkbox(w->GetName().c_str(), &w->isOpen);
+      }
+      ImGui::End();
     }
-    ImGui::End();
-  }
-};
+  };
 } // namespace Editor

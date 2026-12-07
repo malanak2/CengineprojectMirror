@@ -8,7 +8,9 @@
 #include <tracy/Tracy.hpp>
 #include <tracy/TracyOpenGL.hpp>
 using namespace Engine::Graphics;
-json Engine::Graphics::Texture::ToJson() const {
+
+json Engine::Graphics::Texture::ToJson() const
+{
   JsonFileBase ret = JsonFileBase();
   ret.object_type = ObjectType::Texture;
   TextureJson js = TextureJson();
@@ -22,9 +24,11 @@ json Engine::Graphics::Texture::ToJson() const {
   return ret;
 }
 
-void Engine::Graphics::Texture::FromJson(json &js) {
+void Engine::Graphics::Texture::FromJson(json& js)
+{
   JsonFileBase data = js;
-  if (data.object_type != ObjectType::Texture) {
+  if (data.object_type != ObjectType::Texture)
+  {
     SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER,
                        "Tried to open {} as texture (path: {})",
                        static_cast<int>(data.object_type), path);
@@ -39,7 +43,8 @@ void Engine::Graphics::Texture::FromJson(json &js) {
   this->wrapT = tj.wrapT;
 }
 
-Engine::Graphics::Texture::Texture(std::string json_path) {
+Engine::Graphics::Texture::Texture(std::string json_path)
+{
   ZoneScoped;
   SPDLOG_LOGGER_DEBUG(ENGINE_UTIL_LOGGER, "Loading texture at {}", json_path);
   this->path = json_path;
@@ -47,11 +52,15 @@ Engine::Graphics::Texture::Texture(std::string json_path) {
   {
     ZoneNamedN(__zone_read, "Texture::ReadFile", true);
     auto r = FileUtil::ReadFile(json_path, &js);
-    if (r != 0) {
+    if (r != 0)
+    {
       auto a = Graphics::Main::FallbackTexture;
-      if (a == nullptr) {
+      if (a == nullptr)
+      {
         texture = -1;
-      } else {
+      }
+      else
+      {
         texture = a->texture;
       }
       SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER,
@@ -63,18 +72,22 @@ Engine::Graphics::Texture::Texture(std::string json_path) {
     FromJson(parsed);
   }
   SPDLOG_LOGGER_DEBUG(ENGINE_UTIL_LOGGER,
-                     "Loading texture at {}, with image at {}", this->path,
-                     this->texture_path);
+                      "Loading texture at {}, with image at {}", this->path,
+                      this->texture_path);
   std::shared_ptr<FileUtil::ImageFile> tex;
   {
     ZoneNamedN(__zone_decode, "Texture::LoadImage", true);
     tex = FileUtil::LoadImage(this->texture_path);
   }
-  if (!tex || !tex->data) {
+  if (!tex || !tex->data)
+  {
     auto a = Graphics::Main::FallbackTexture;
-    if (a == nullptr) {
+    if (a == nullptr)
+    {
       texture = -1;
-    } else {
+    }
+    else
+    {
       texture = a->texture;
     }
     SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER,
@@ -89,27 +102,35 @@ Engine::Graphics::Texture::Texture(std::string json_path) {
       glGenTextures(1, &texture);
       glBindTexture(GL_TEXTURE_2D, texture);
       glPixelStorei(GL_UNPACK_ALIGNMENT, (tex->nrChannels == 4) ? 4 : 1);
-      switch (filterType) {
+      switch (filterType)
+      {
       case nearest:
-        if (mipmap) {
+        if (mipmap)
+        {
           glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
                           GL_NEAREST_MIPMAP_NEAREST);
-        } else {
+        }
+        else
+        {
           glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         }
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         break;
       case linear:
-        if (mipmap) {
+        if (mipmap)
+        {
           glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
                           GL_LINEAR_MIPMAP_LINEAR);
-        } else {
+        }
+        else
+        {
           glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         }
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         break;
       }
-      switch (wrapS) {
+      switch (wrapS)
+      {
       case repeat:
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
         break;
@@ -123,7 +144,8 @@ Engine::Graphics::Texture::Texture(std::string json_path) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
         break;
       }
-      switch (wrapT) {
+      switch (wrapT)
+      {
       case repeat:
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
         break;
@@ -140,24 +162,33 @@ Engine::Graphics::Texture::Texture(std::string json_path) {
 
       GLenum internalFormat = GL_RGBA8;
       GLenum format = GL_RGBA;
-      if (tex->nrChannels == 1) {
+      if (tex->nrChannels == 1)
+      {
         internalFormat = GL_R8;
         format = GL_RED;
-      } else if (tex->nrChannels == 2) {
+      }
+      else if (tex->nrChannels == 2)
+      {
         internalFormat = GL_RG8;
         format = GL_RG;
-      } else if (tex->nrChannels == 3) {
+      }
+      else if (tex->nrChannels == 3)
+      {
         internalFormat = GL_RGB8;
         format = GL_RGB;
-      } else {
+      }
+      else
+      {
         internalFormat = GL_RGBA8;
         format = GL_RGBA;
       }
 
       int levels = 1;
-      if (mipmap) {
+      if (mipmap)
+      {
         int maxDim = std::max(tex->width, tex->height);
-        while (maxDim > 1) {
+        while (maxDim > 1)
+        {
           maxDim >>= 1;
           levels++;
         }
@@ -168,7 +199,8 @@ Engine::Graphics::Texture::Texture(std::string json_path) {
       glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, tex->width, tex->height, format,
                       GL_UNSIGNED_BYTE, tex->data);
 
-      if (mipmap) {
+      if (mipmap)
+      {
         glGenerateMipmap(GL_TEXTURE_2D);
       }
       glBindTexture(GL_TEXTURE_2D, 0);
@@ -176,8 +208,10 @@ Engine::Graphics::Texture::Texture(std::string json_path) {
     glFlush();
   }
 }
+
 std::shared_ptr<Engine::Graphics::Texture>
-Engine::Graphics::Texture::Create(std::string json_path) {
+Engine::Graphics::Texture::Create(std::string json_path)
+{
   ZoneScoped;
   auto cache = &Engine::Graphics::Main::textures;
   if (cache->contains(json_path))
@@ -187,24 +221,27 @@ Engine::Graphics::Texture::Create(std::string json_path) {
   (*cache)[json_path] = t;
   return t;
 }
+
 std::shared_ptr<Texture>
-Engine::Graphics::Texture::CreateModel(std::string textureName) {
+Engine::Graphics::Texture::CreateModel(std::string textureName)
+{
   std::string modelTexMetaPath =
-      Config::inst->graphics->texturePath + "/models";
+    Config::inst->graphics->texturePath + "/models";
 
   size_t lastSlash = textureName.find_last_of("/\\");
   std::string filename = (lastSlash != std::string::npos)
-                             ? textureName.substr(lastSlash + 1)
-                             : textureName;
+                           ? textureName.substr(lastSlash + 1)
+                           : textureName;
 
   size_t lastDot = filename.find_last_of('.');
   std::string rawname =
-      (lastDot != std::string::npos) ? filename.substr(0, lastDot) : filename;
+    (lastDot != std::string::npos) ? filename.substr(0, lastDot) : filename;
 
   struct stat sb;
   std::string jsonPath = modelTexMetaPath + "/" + rawname + ".json";
   std::string diskPath = "resources/" + jsonPath;
-  if (stat(diskPath.c_str(), &sb) != 0) {
+  if (stat(diskPath.c_str(), &sb) != 0)
+  {
     TextureJson tj;
     tj.path = "textures/models/" + filename;
     tj.filterType = TexFiltering::linear;

@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 4.2)
-if(WIN32)
+if (WIN32)
   add_compile_options("-fmacro-prefix-map=${CMAKE_SOURCE_DIR}/=")
   set(CMAKE_TOOLCHAIN_FILE "C:\\Users\\malan\\Documents\\vcpkg\\scripts\\buildsystems\\vcpkg.cmake" CACHE STRING "")
   set(VCPKG_TARGET_TRIPLET "x64-mingw-dynamic")
   set(VCPKG_APPLOCAL_DEPS ON)
 
   list(APPEND CMAKE_IGNORE_PATH "C:/msys64")
-endif()
+endif ()
 project(cengine)
 include(FetchContent)
 set(CMAKE_CXX_STANDARD 26)
@@ -35,8 +35,8 @@ endif ()
 FetchContent_Declare(
         inipp
         GIT_REPOSITORY https://github.com/Rookfighter/inifile-cpp.git
-        GIT_TAG        7e49789411beba98ca2c98940c40f7ca7e4b23b5
-        GIT_SHALLOW    TRUE
+        GIT_TAG 7e49789411beba98ca2c98940c40f7ca7e4b23b5
+        GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(inipp)
 
@@ -119,19 +119,20 @@ target_include_directories(cengine PUBLIC .)
 target_include_directories(cengine PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/Generated)
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   target_compile_options(cengine PUBLIC -freflection)
-    target_link_libraries(cengine PUBLIC stdc++exp)
-endif()
+  target_compile_options(cengine PUBLIC -fpermissive)
+  target_link_libraries(cengine PUBLIC stdc++exp)
+endif ()
 add_subdirectory(Util)
 
 if (DEBUG)
   target_compile_definitions(cengine PUBLIC SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_DEBUG)
-endif()
+endif ()
 
 set_target_properties(cengine PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
-target_link_libraries(cengine PUBLIC cengineutil spdlog::spdlog )
-target_link_libraries(cengine PUBLIC  glfw inicpp::inicpp cengineutil OpenGL::GL nlohmann_json::nlohmann_json glm::glm assimp::assimp)
+target_link_libraries(cengine PUBLIC cengineutil spdlog::spdlog)
+target_link_libraries(cengine PUBLIC glfw inicpp::inicpp cengineutil OpenGL::GL nlohmann_json::nlohmann_json glm::glm assimp::assimp)
 target_link_libraries(cengine PRIVATE ${FFMPEG_TARGET})
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   target_link_libraries(cengine PUBLIC stdc++exp)
-endif()
+endif ()
 target_link_libraries(cengine PUBLIC Tracy::TracyClient)

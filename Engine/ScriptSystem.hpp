@@ -104,7 +104,9 @@ namespace Engine
       auto s = std::meta::extract<Attr::Serialize>(annos[0]);
       return s.name.empty() ? std::meta::identifier_of(m) : std::string_view(s.name);
     }
+
     inline constexpr std::meta::info kEngineScope = ^^::Engine;
+
     struct ScriptInfo
     {
       std::string_view name;
@@ -311,6 +313,7 @@ namespace Engine
       std::unordered_map<std::string_view, const ScriptInfo*> by_name;
       std::vector<const ScriptInfo*> ordered;
     };
+
     void RegisterEngineScripts();
   } // namespace Main
 } // namespace Engine

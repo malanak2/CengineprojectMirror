@@ -595,7 +595,7 @@ void Engine::Graphics::Animator::UpdateAnimation(float dt)
         return;
       default: ;
       }
-      
+
       m_CurrentTime = fmod(m_CurrentTime, duration);
     }
     else

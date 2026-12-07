@@ -7,10 +7,13 @@
 
 
 std::map<std::string, Engine::Graphics::ComponentAnimator> Engine::Graphics::ComponentAnimator::cache = {};
-json Engine::Graphics::ComponentAnimator::ToJson() const {
+
+json Engine::Graphics::ComponentAnimator::ToJson() const
+{
   json js;
   json socketsJson = json::array();
-  for (const auto &s : sockets) {
+  for (const auto& s : sockets)
+  {
     json item;
     to_json(item, s);
     socketsJson.push_back(item);
@@ -19,39 +22,50 @@ json Engine::Graphics::ComponentAnimator::ToJson() const {
   return js;
 }
 
-void Engine::Graphics::ComponentAnimator::FromJson(json &js) {
+void Engine::Graphics::ComponentAnimator::FromJson(json& js)
+{
   if (js.is_null())
     return;
-  if (js.contains("sockets") && js["sockets"].is_array()) {
+  if (js.contains("sockets") && js["sockets"].is_array())
+  {
     sockets.clear();
-    for (const auto &item : js["sockets"]) {
+    for (const auto& item : js["sockets"])
+    {
       SocketAttachment sa;
       from_json(item, sa);
       sockets.push_back(sa);
     }
     SetSockets(sockets);
   }
-  if (js.contains("current_animation") && js["current_animation"].is_string()) {
+  if (js.contains("current_animation") && js["current_animation"].is_string())
+  {
     current_animation = js["current_animation"];
-    if (animations.contains(current_animation) || current_animation.empty()) {
+    if (animations.contains(current_animation) || current_animation.empty())
+    {
       SetAnimation(current_animation);
     }
   }
 }
-void Engine::Graphics::ComponentAnimator::Update() {
+
+void Engine::Graphics::ComponentAnimator::Update()
+{
   ZoneScoped;
-  if (isPlaying && animator) {
+  if (isPlaying && animator)
+  {
     animator->UpdateAnimation(GetDeltaTime());
   }
 }
-void Engine::Graphics::ComponentAnimator::EarlySetup() {
+
+void Engine::Graphics::ComponentAnimator::EarlySetup()
+{
   ZoneScoped;
   auto obj = object.lock();
   time = &animator->m_CurrentTime;
   if (!obj)
     return;
   auto renderable = obj->GetComponent<Engine::Graphics::ComponentRenderable>();
-  if (renderable) {
+  if (renderable)
+  {
     renderable->EnsureLoaded(); // removes dependency on EarlySetup order
     if (renderable->model)
       LoadAnimationsFromModel(renderable->GetModelPath(), renderable->model);
@@ -59,10 +73,11 @@ void Engine::Graphics::ComponentAnimator::EarlySetup() {
 }
 
 void Engine::Graphics::ComponentAnimator::LoadAnimationsFromModel(
-    const std::string &modelPath, std::shared_ptr<Model> model) {
+  const std::string& modelPath, std::shared_ptr<Model> model)
+{
   std::string sanitized_path = (modelPath.rfind("resources/", 0) == 0)
-                                   ? modelPath
-                                   : ("resources/" + modelPath);
+                                 ? modelPath
+                                 : ("resources/" + modelPath);
   if (cache.contains(sanitized_path))
   {
     this->animations = cache.at(sanitized_path).animations;
@@ -71,7 +86,7 @@ void Engine::Graphics::ComponentAnimator::LoadAnimationsFromModel(
     this->animator->SetSockets(sockets);
     this->current_animation = cache.at(sanitized_path).current_animation;
     this->m_DefaultBoneMatrices = cache.at(sanitized_path).m_DefaultBoneMatrices;
-    
+
     if (!current_animation.empty() && animations.contains(current_animation))
       SetAnimation(current_animation);
     else if (!animations.empty())
@@ -79,20 +94,25 @@ void Engine::Graphics::ComponentAnimator::LoadAnimationsFromModel(
     return;
   }
   Assimp::Importer importer;
-  const aiScene *scene =
-      importer.ReadFile(sanitized_path, aiProcess_Triangulate);
-  if (!scene || scene->mNumAnimations == 0) {
+  const aiScene* scene =
+    importer.ReadFile(sanitized_path, aiProcess_Triangulate);
+  if (!scene || scene->mNumAnimations == 0)
+  {
     SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER,
                        "No animations found in: {} (Error: {})", sanitized_path,
                        importer.GetErrorString());
     return;
   }
   animations.clear();
-  for (unsigned int i = 0; i < scene->mNumAnimations; ++i) {
+  for (unsigned int i = 0; i < scene->mNumAnimations; ++i)
+  {
     std::shared_ptr<Animation> anim;
-    try {
+    try
+    {
       anim = std::make_shared<Animation>(sanitized_path, model, i);
-    } catch (const std::exception &e) {
+    }
+    catch (const std::exception& e)
+    {
       SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER, "Skipping animation {} of {}: {}",
                           i, sanitized_path, e.what());
       continue;
@@ -104,7 +124,7 @@ void Engine::Graphics::ComponentAnimator::LoadAnimationsFromModel(
 
   if (!animations.empty())
     m_DefaultBoneMatrices =
-        animations.begin()->second->GetDefaultBoneMatrices();
+      animations.begin()->second->GetDefaultBoneMatrices();
   if (!current_animation.empty() && animations.contains(current_animation))
     SetAnimation(current_animation);
   else if (!animations.empty())
@@ -119,98 +139,121 @@ void Engine::Graphics::ComponentAnimator::LoadAnimationsFromModel(
 }
 
 void Engine::Graphics::ComponentAnimator::SetSockets(
-    const std::vector<SocketAttachment> &newSockets) {
-
+  const std::vector<SocketAttachment>& newSockets)
+{
   sockets = newSockets;
-  for (auto &[name, anim] : animations)
+  for (auto& [name, anim] : animations)
     anim->SetSockets(sockets);
   animator->SetSockets(sockets);
   if (!animations.empty())
     m_DefaultBoneMatrices =
-        animations.begin()->second->GetDefaultBoneMatrices();
+      animations.begin()->second->GetDefaultBoneMatrices();
 }
 
 void Engine::Graphics::ComponentAnimator::AddSocket(
-    const SocketAttachment &socket) {
+  const SocketAttachment& socket)
+{
   sockets.push_back(socket);
   SetSockets(sockets);
 }
 
-void Engine::Graphics::ComponentAnimator::RemoveSocket(size_t index) {
-  if (index < sockets.size()) {
+void Engine::Graphics::ComponentAnimator::RemoveSocket(size_t index)
+{
+  if (index < sockets.size())
+  {
     sockets.erase(sockets.begin() + index);
     SetSockets(sockets);
   }
 }
 
 glm::mat4 Engine::Graphics::ComponentAnimator::GetBoneGlobalTransform(
-    const std::string &boneName) const {
-  if (animator) {
+  const std::string& boneName) const
+{
+  if (animator)
+  {
     return animator->GetBoneGlobalTransform(boneName);
   }
   return glm::mat4(1.0f);
 }
 
 glm::mat4 Engine::Graphics::ComponentAnimator::GetBoneWorldTransform(
-    const std::string &boneName) const {
+  const std::string& boneName) const
+{
   glm::mat4 localBone = GetBoneGlobalTransform(boneName);
   auto obj = object.lock();
-  if (obj) {
+  if (obj)
+  {
     glm::mat4 modelMatrix =
-        glm::translate(glm::mat4(1.0f), obj->GetPosition()) *
-        glm::mat4_cast(obj->GetRotation()) *
-        glm::scale(glm::mat4(1.0f), obj->scale);
+      glm::translate(glm::mat4(1.0f), obj->GetPosition()) *
+      glm::mat4_cast(obj->GetRotation()) *
+      glm::scale(glm::mat4(1.0f), obj->scale);
     return modelMatrix * localBone;
   }
   return localBone;
 }
 
 std::vector<std::string>
-Engine::Graphics::ComponentAnimator::GetNodeNames() const {
-  if (!animations.empty()) {
+Engine::Graphics::ComponentAnimator::GetNodeNames() const
+{
+  if (!animations.empty())
+  {
     return animations.begin()->second->GetNodeNames();
   }
   return {};
 }
 
-void Engine::Graphics::ComponentAnimator::SetAnimation(std::string path) {
-
+void Engine::Graphics::ComponentAnimator::SetAnimation(std::string path)
+{
   auto it = animations.find(path);
-  if (it != animations.end()) {
+  if (it != animations.end())
+  {
     current_animation = path;
     animator->PlayAnimation(it->second);
-  } else if (path.empty()) {
+  }
+  else if (path.empty())
+  {
     current_animation = path;
     animator->PlayAnimation(nullptr);
-  } else {
+  }
+  else
+  {
     SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER,
                         "Tried to set a non existent animation: {}", path);
   }
 }
 
-void Engine::Graphics::ComponentAnimator::SetIsPlaying(bool state) {
+void Engine::Graphics::ComponentAnimator::SetIsPlaying(bool state)
+{
   isPlaying = state;
 }
-bool Engine::Graphics::ComponentAnimator::GetIsPlaying() const {
+
+bool Engine::Graphics::ComponentAnimator::GetIsPlaying() const
+{
   return isPlaying;
 }
+
 std::shared_ptr<Engine::Graphics::Animator>
-Engine::Graphics::ComponentAnimator::GetAnimator() {
+Engine::Graphics::ComponentAnimator::GetAnimator()
+{
   return animator;
 }
 
-std::string Engine::Graphics::ComponentAnimator::GetCurrentAnimation() {
+std::string Engine::Graphics::ComponentAnimator::GetCurrentAnimation()
+{
   return current_animation;
 }
 
 static const std::vector<glm::mat4> s_defaultBoneMatrices(500, glm::mat4(1.0f));
 
-const std::vector<glm::mat4> &
-Engine::Graphics::ComponentAnimator::GetFinalBoneMatrices() const {
-  if (animator && !current_animation.empty()) {
+const std::vector<glm::mat4>&
+Engine::Graphics::ComponentAnimator::GetFinalBoneMatrices() const
+{
+  if (animator && !current_animation.empty())
+  {
     return animator->GetFinalBoneMatrices();
   }
-  if (!m_DefaultBoneMatrices.empty()) {
+  if (!m_DefaultBoneMatrices.empty())
+  {
     return m_DefaultBoneMatrices;
   }
   return s_defaultBoneMatrices;
