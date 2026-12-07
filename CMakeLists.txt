@@ -170,6 +170,9 @@ add_executable(cengineeditor
         Editor/Components/TestSoundComponent.hpp
         Editor/ReflectionRegistrar.cpp
         Editor/ImGuiRegistrar.cpp
+        Editor/Editor.hpp
+        Editor/Project.cpp
+        Editor/Editor.cpp
 )
 if (WIN32)
   set_target_properties(cengineeditor PROPERTIES WIN32_EXECUTABLE ON)
@@ -201,8 +204,8 @@ if (UNIX AND NOT APPLE)
 endif ()
 add_subdirectory(Engine)
 target_compile_options(cengineeditor PUBLIC -freflection)
-target_link_libraries(cengineeditor PRIVATE cengine spdlog::spdlog imgui::imgui implot::implot Tracy::TracyClient)
-
+target_link_libraries(cengineeditor PRIVATE spdlog::spdlog imgui::imgui implot::implot Tracy::TracyClient)
+target_link_libraries(cengineeditor PUBLIC cengine)
 install(TARGETS cengineeditor cengine cengineutil
         RUNTIME DESTINATION .
         LIBRARY DESTINATION .)

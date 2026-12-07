@@ -6,7 +6,7 @@ using json = nlohmann::json;
 
 namespace Engine
 {
-  enum class ObjectType { Component, Object, Material, Shader, Texture, Scene, Invalid };
+  enum class ObjectType { Component, Object, Material, Shader, Texture, Scene, Invalid, Project };
 
   NLOHMANN_JSON_SERIALIZE_ENUM(ObjectType,
                                {
@@ -16,6 +16,7 @@ namespace Engine
                                {ObjectType::Shader, "shader"},
                                {ObjectType::Texture, "texture"},
                                {ObjectType::Scene, "scene"},
+                               {ObjectType::Project, "project"},
                                {ObjectType::Invalid, nullptr},
                                });
 

@@ -7,8 +7,13 @@
 
 #define STB_IMAGE_IMPLEMENTATION
 #include <filesystem>
+#include <sys/stat.h>
 
 #include "External/stb/stb_image.h"
+
+
+std::string FileUtil::project_path = "";
+
 /// Loads a text file from the resources directory
 int FileUtil::ReadFile(std::string path, std::string* result)
 {
@@ -58,6 +63,12 @@ int FileUtil::LoadBinary(std::string path, std::vector<unsigned char>* res)
   res->assign(out.begin(), out.end());
   file.close();
   return 0;
+}
+
+bool FileUtil::FolderExists(std::string path)
+{
+  struct stat sb;
+  return stat(path.c_str(), &sb) == 0;
 }
 
 std::shared_ptr<FileUtil::ImageFile> FileUtil::LoadImage(std::string path)
