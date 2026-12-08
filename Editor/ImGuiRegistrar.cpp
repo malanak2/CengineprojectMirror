@@ -18,6 +18,9 @@ void Editor::ImGuiR::ImGuiRegistrar::Register()
                  std::make_shared<WindowReflectionDebug>(
                    std::static_pointer_cast<WindowScene>(windows[0])));
 #endif
+  launcher = std::make_shared<WindowLauncher>();
+  projectWindow = std::make_shared<WindowProject>();
+  controlsWindow = std::make_shared<WindowEditorControls>();
   wtgles = std::make_shared<WindowToggles>();
   wtgles->windows = &windows;
   Engine::Graphics::Main::instance->init->insert(
@@ -65,11 +68,16 @@ void Editor::ImGuiR::ImGuiRegistrar::Register()
       //           ImGuiDockNodeFlags_PassthruCentralNode);
       {
         ZoneScopedN("ImGui build up frame");
-        for (const auto& w : windows)
+        const bool editing = Editor::instance && Editor::instance->state == EngineState::EDIT;
+        launcher->isOpen = !editing;
+        launcher->Draw();
+        if (editing)
         {
-          w->Draw();
+          projectWindow->Draw();
+          controlsWindow->Draw();
+          for (const auto& w : windows) w->Draw();
+          wtgles->Draw();
         }
-        wtgles->Draw();
 #ifdef UNIT_TESTING
         static bool open = true;
         ImGuiTestEngine_ShowTestEngineWindows(Testing::engine, &open);

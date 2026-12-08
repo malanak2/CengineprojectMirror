@@ -1,7 +1,3 @@
-//
-// Created by malan on 21.04.2026.
-//
-
 #include "Config.hpp"
 
 #include <inicpp.h>

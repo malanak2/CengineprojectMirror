@@ -133,6 +133,8 @@ namespace Editor
       .invertDisabled = true
     }]] void Save();
 
+    std::shared_ptr<HolderScene> GetActiveScene() const;
+
   private:
     std::shared_ptr<HolderScene> sceneHolder;
     bool hasDisabled = false;

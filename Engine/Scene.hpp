@@ -1,6 +1,3 @@
-//
-// Created by malan on 30.04.2026.
-//
 #pragma once
 #include "Graphics/Components/CameraComponent.hpp"
 #include "JsonFileBase.hpp"
@@ -360,13 +357,14 @@ namespace Engine
       return false;
     }
 
+    JsonFileBase FileToJson();
+
   protected:
     void Init();
     CameraList LoadFromFile();
     CameraList LoadFromJson(const json& js);
     bool WouldCycle() const;
     void ApplyRootOverrides(const json& objectJson);
-    JsonFileBase FileToJson();
     JsonFileBase ReferenceToJson();
     json rawReference;
 

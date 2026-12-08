@@ -239,7 +239,7 @@ Engine::Graphics::Texture::CreateModel(std::string textureName)
 
   struct stat sb;
   std::string jsonPath = modelTexMetaPath + "/" + rawname + ".json";
-  std::string diskPath = "resources/" + jsonPath;
+  std::string diskPath = FileUtil::sanitizePath(jsonPath);
   if (stat(diskPath.c_str(), &sb) != 0)
   {
     TextureJson tj;

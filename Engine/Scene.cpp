@@ -1,7 +1,3 @@
-//
-// Created by malan on 30.04.2026.
-//
-
 #include "Scene.hpp"
 #include "Graphics/Components/CameraComponent.hpp"
 #include "Interfaces/IComponent.hpp"

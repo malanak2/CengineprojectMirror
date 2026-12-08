@@ -1,5 +1,7 @@
 #include "ComponentUserScene.hpp"
 
+#include "Util/FileUtil.hpp"
+
 std::shared_ptr<Engine::Scene> Editor::HolderScene::Load(std::string path)
 {
   auto s = std::make_shared<HolderScene>();
@@ -260,6 +262,8 @@ Editor::ComponentUserScene::Load()
     SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Cannot load when loaded");
     return;
   }
+  SPDLOG_LOGGER_INFO(ENGINE_UTIL_LOGGER, "ComponentUserScene loading '{}' -> '{}'",
+                     path, FileUtil::sanitizePath(path));
   sceneHolder = std::static_pointer_cast<HolderScene>(HolderScene::Load(path));
   if (sceneHolder == nullptr)
   {
@@ -323,4 +327,11 @@ Editor::ComponentUserScene::Save()
 {
   if (isLoaded && !isPlaying)
     sceneHolder->Save(true);
+}
+
+std::shared_ptr<Editor::HolderScene> Editor::ComponentUserScene::GetActiveScene() const
+{
+  if (isPlaying && scenePlayHolder)
+    return scenePlayHolder;
+  return isLoaded ? sceneHolder : nullptr;
 }

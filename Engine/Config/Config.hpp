@@ -1,6 +1,3 @@
-//
-// Created by malan on 21.04.2026.
-//
 #pragma once
 #include <memory>
 #include <string>

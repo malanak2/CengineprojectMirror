@@ -7,6 +7,7 @@
 #include <tracy/Tracy.hpp>
 
 #include "Components/ComponentAnimator.hpp"
+#include "Util/FileUtil.hpp"
 
 using namespace Engine::Graphics;
 
@@ -154,8 +155,7 @@ void Engine::Graphics::Model::loadModel(std::string path)
   ZoneScoped;
   ZoneText(path.c_str(), path.size());
   Assimp::Importer import;
-  std::string sanitized_path =
-    (path.rfind("resources/", 0) == 0) ? path : ("resources/" + path);
+  std::string sanitized_path = FileUtil::sanitizePath(path);
 
   const aiScene* scene = nullptr;
   {
@@ -781,9 +781,7 @@ Engine::Graphics::Animation::Animation(const std::string& animationPath,
                                        std::shared_ptr<Model> model,
                                        int animationIndex)
 {
-  std::string sanitized_path = (animationPath.rfind("resources/", 0) == 0)
-                                 ? animationPath
-                                 : ("resources/" + animationPath);
+  std::string sanitized_path = FileUtil::sanitizePath(animationPath);
   Assimp::Importer importer;
   const aiScene* scene =
     importer.ReadFile(sanitized_path, aiProcess_Triangulate);

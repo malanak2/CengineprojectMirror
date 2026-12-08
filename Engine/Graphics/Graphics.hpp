@@ -1,6 +1,3 @@
-//
-// Created by malan on 20.04.2026.
-//
 #pragma once
 #include "../Config/Config.hpp"
 #include "Material.hpp"

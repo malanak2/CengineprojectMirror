@@ -1,6 +1,3 @@
-//
-// Created by malan on 20.04.2026.
-//
 #pragma once
 #include "Graphics/Graphics.hpp" // IWYU pragma: keep
 #include "Scene.hpp"
@@ -22,7 +19,7 @@ namespace Engine
     //! this call
     //!
     //!
-    static void Init();
+    static void Init(std::string config_path = "Engine.ini");
     //!
     //! @brief Loads the default scene.
     //!

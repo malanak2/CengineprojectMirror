@@ -1,5 +1,8 @@
 #pragma once
 
+
+#include "Components/ComponentUserScene.hpp"
+#include "Editor.hpp"
 #include "Config/Config.hpp"
 #include "Engine.hpp"
 #include "ImGuiMacros.hpp"
@@ -31,11 +34,13 @@ namespace Editor
     char nestedPathBuf[128] = {0};
     std::shared_ptr<Engine::Scene> pendingReload;
     bool openReloadPopup = false;
+    Engine::Scene* lastScene = nullptr;
 
     void draw() override
     {
       ZoneScoped;
-      auto scene = Engine::Engine::instance->current_scene;
+      auto root = Engine::Engine::instance->current_scene;
+      auto scene = Editor::ActiveUserScene();
       ImGui::Begin("Scene");
       if (ImGui::CollapsingHeader("Controls"))
       {
@@ -66,7 +71,7 @@ namespace Editor
                         &Config::inst->graphics->renderBoundingBox);
         ImGui::Checkbox("Enable simulation",
                         &Engine::Engine::isSimulationEnabled);
-        auto activeCam = scene->camera;
+        auto activeCam = root->camera;
         auto activeCamObj = activeCam ? activeCam->object.lock() : nullptr;
         if (ImGui::BeginCombo("Scene camera",
                               activeCamObj ? activeCamObj->sceneobject.lock()->_name.c_str() : "nullptr"))
@@ -109,15 +114,33 @@ namespace Editor
           ImGui::EndCombo();
         }
       }
+      if (scene == nullptr)
+      {
+        lastScene = nullptr;
+        sceneObject = nullptr;
+        ImGui::TextDisabled("No user scene loaded");
+        ImGui::End();
+        return;
+      }
+      if (scene.get() != lastScene)
+      {
+        lastScene = scene.get();
+        sceneObject = nullptr;
+      }
+
+      bool playing = false;
+
+      if (auto user = Editor::instance ? Editor::instance->user_scene.lock() : nullptr)
+        playing = user->isPlaying;
+
       bool oOpen = ImGui::CollapsingHeader("Objects");
 
       if (ImGui::BeginPopupContextItem())
       {
-        if (ImGui::MenuItem("New object"))
+        if (ImGui::MenuItem("New Object"))
         {
           auto o = std::make_shared<Engine::Object>();
-          Engine::Engine::instance->current_scene->Instantiate(
-            o, Engine::Engine::instance->current_scene->SelfScene());
+          scene->Instantiate(o, scene->SelfScene());
         }
         ImGui::EndPopup();
       }
@@ -161,12 +184,13 @@ namespace Editor
       {
         scene->path = pathbuf;
       }
+      ImGui::BeginDisabled(playing);
       if (ImGui::Button("Save scene"))
       {
         if (!wasSavePressedThisFrame)
         {
           wasSavePressedThisFrame = true;
-          scene->Save();
+          scene->Save(true);
         }
       }
       else
@@ -179,6 +203,7 @@ namespace Editor
         pendingReload = scene;
         openReloadPopup = true;
       }
+      ImGui::EndDisabled();
       if (openReloadPopup)
       {
         ImGui::OpenPopup("Reload scene?");
@@ -272,7 +297,8 @@ namespace Editor
 
     void ContextMenu(const std::shared_ptr<Engine::Object>& obj)
     {
-      if (!obj)
+      auto activeScene = Editor::ActiveUserScene();
+      if (!obj || !activeScene)
         return;
       std::string objName = obj->sceneobject.lock()->_name;
       if (ImGui::BeginPopupContextItem(("ContextMenu##" + objName).c_str()))
@@ -337,30 +363,30 @@ namespace Editor
         ImGui::InputText(("Scene file##" + objName).c_str(), nestedPathBuf, sizeof(nestedPathBuf));
         if (ImGui::MenuItem(("Add nested scene here##" + objName).c_str()))
         {
-          Engine::Engine::instance->current_scene->InstantiateScene(nestedPathBuf, so);
+          activeScene->InstantiateScene(nestedPathBuf, so);
         }
         if (ImGui::MenuItem(("New Object##" + objName).c_str()))
         {
           auto o = std::make_shared<Engine::Object>();
-          Engine::Engine::instance->current_scene->Instantiate(
+          activeScene->Instantiate(
             o, obj->sceneobject.lock());
         }
         if (ImGui::MenuItem(("New Prefab Object##" + objName).c_str()))
         {
           auto o = std::make_shared<Engine::Object>();
-          Engine::Engine::instance->current_scene->Instantiate(
+          activeScene->Instantiate(
             o, obj->sceneobject.lock(), true);
         }
         if (ImGui::MenuItem(("Delete##" + objName).c_str()))
         {
-          Engine::Engine::instance->current_scene->RemoveObject(
+          activeScene->RemoveObject(
             obj->sceneobject.lock());
           ImGui::EndPopup();
           return;
         }
         if (ImGui::MenuItem(("Delete Cascade##" + objName).c_str()))
         {
-          Engine::Engine::instance->current_scene->RemoveObjectCascade(
+          activeScene->RemoveObjectCascade(
             obj->sceneobject.lock());
           ImGui::EndPopup();
           return;

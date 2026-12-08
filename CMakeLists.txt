@@ -45,7 +45,8 @@ endif ()
 if (NETWORKING)
   add_compile_definitions(NETWORKING=1)
 endif ()
-
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+set(TRACY_STATIC OFF CACHE BOOL "" FORCE)
 set(TRACY_ENABLE ON CACHE BOOL "" FORCE)
 set(TRACY_ON_DEMAND ON CACHE BOOL "" FORCE) # Only captures when GUI is connected
 set(TRACY_CALLSTACK 16)
@@ -173,11 +174,14 @@ add_executable(cengineeditor
         Editor/Editor.hpp
         Editor/Project.cpp
         Editor/Editor.cpp
+        Editor/ImGui/WindowProject.hpp
 )
 if (WIN32)
   set_target_properties(cengineeditor PROPERTIES WIN32_EXECUTABLE ON)
 endif ()
-
+target_compile_definitions(cengineeditor PRIVATE
+        CENGINE_ROOT_DIR="${CMAKE_SOURCE_DIR}"
+        CENGINE_CXX_COMPILER="${CMAKE_CXX_COMPILER}")
 if (DEBUG)
   target_compile_definitions(cengineeditor PUBLIC SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_DEBUG)
   target_include_directories(cengineeditor PUBLIC ${IMGUI_TE_DIR})

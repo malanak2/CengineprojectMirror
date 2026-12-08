@@ -16,7 +16,7 @@ namespace Engine::Graphics
 
     std::vector<Uniform> CollectUniforms() override
     {
-      return {};
+      return UniformBuilder::Create()->Add(glm::vec4{1, 1, 1, 0})->Build();
     }
 
     [[=Attr::Serialize{}]] [[=Attr::Editor{}]] std::string material_path;

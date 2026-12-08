@@ -1,7 +1,3 @@
-//
-// Created by malan on 20.04.2026.
-//
-
 #include "Graphics.hpp"
 #include "Config/Config.hpp"
 #include "Engine.hpp"

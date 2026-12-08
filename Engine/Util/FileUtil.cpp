@@ -14,6 +14,14 @@
 
 std::string FileUtil::project_path = "";
 
+int FileUtil::ReadFileAbsolute(std::string path, std::string* result)
+{
+  std::ifstream file(path, std::ios::in | std::ios::binary);
+  if (!file.is_open()) return -1;
+  result->assign(std::istreambuf_iterator<char>(file), {});
+  return 0;
+}
+
 /// Loads a text file from the resources directory
 int FileUtil::ReadFile(std::string path, std::string* result)
 {
@@ -67,8 +75,8 @@ int FileUtil::LoadBinary(std::string path, std::vector<unsigned char>* res)
 
 bool FileUtil::FolderExists(std::string path)
 {
-  struct stat sb;
-  return stat(path.c_str(), &sb) == 0;
+  std::error_code ec;
+  return std::filesystem::is_directory(path, ec);
 }
 
 std::shared_ptr<FileUtil::ImageFile> FileUtil::LoadImage(std::string path)
@@ -124,7 +132,7 @@ std::string FileUtil::sanitizePath(std::string path)
 
   // accept both "textures/a.png" and "resources/textures/a.png"
   size_t first = (!parts.empty() && parts.front() == "resources") ? 1 : 0;
-  std::string result = "resources";
+  std::string result = project_path.empty() ? "resources" : project_path + "/resources";
   for (size_t i = first; i < parts.size(); ++i)
   {
     result += '/';

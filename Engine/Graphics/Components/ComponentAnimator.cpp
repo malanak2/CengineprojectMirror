@@ -5,6 +5,8 @@
 #include <memory>
 #include <tracy/Tracy.hpp>
 
+#include "Util/FileUtil.hpp"
+
 
 std::map<std::string, Engine::Graphics::ComponentAnimator> Engine::Graphics::ComponentAnimator::cache = {};
 
@@ -75,9 +77,7 @@ void Engine::Graphics::ComponentAnimator::EarlySetup()
 void Engine::Graphics::ComponentAnimator::LoadAnimationsFromModel(
   const std::string& modelPath, std::shared_ptr<Model> model)
 {
-  std::string sanitized_path = (modelPath.rfind("resources/", 0) == 0)
-                                 ? modelPath
-                                 : ("resources/" + modelPath);
+  std::string sanitized_path = FileUtil::sanitizePath(modelPath);
   if (cache.contains(sanitized_path))
   {
     this->animations = cache.at(sanitized_path).animations;

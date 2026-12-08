@@ -1,99 +1,78 @@
 #pragma once
+#include <cstdint>
+#include <filesystem>
+#include <memory>
 #include <string>
-#include <vector>
 
 #include "Interfaces/IJson.hpp"
 
 struct ProjectInfo
 {
-  //!
-  //! @brief The project author
-  //!
   std::string author;
-
-  //!
-  //! @brief The current version. Is string so you can have something like "v0.5.65f-open-beta"
-  //!
-  std::string version;
-
-  //!
-  //! @brief Project name
-  //!
-  std::string name;
+  std::string version; //! String so "v0.5.65f-open-beta" works
+  std::string name; //! Project name
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ProjectInfo, author, version);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ProjectInfo, author, version, name);
 
 struct BuildInfoOut
 {
-  //!
-  //! @brief The time the build process TODO: started/finished
-  //!
-  uint64_t build_time;
+  uint64_t build_time = 0; //! Unix seconds when the build finished
+  bool success = false;
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(BuildInfoOut, build_time);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(BuildInfoOut, build_time, success);
 
 struct ProjectJson
 {
-public:
   ProjectInfo project_info;
-  std::string default_scene;
+  std::string default_scene = "default.json";
   std::string cmake_args;
   std::string compiler_args;
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ProjectJson, project_info, default_scene);
-
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ProjectJson, project_info, default_scene, cmake_args, compiler_args);
 
 class Project : public Engine::IJson, public std::enable_shared_from_this<Project>
 {
 public:
+  static constexpr const char* kProjectFile = "project.json";
   //! 
-  //! @brief Generates a basic buildable project with a sample scene
+  //! @brief Generates a basic buildable project at parent_folder_path/name with a sample scene
   //!
   //! @param name Name of the project
   //! @param parent_folder_path Where to create the project folder
   //! @return Pointer to the created project - In case of failure returns nullptr
   //!
   static std::shared_ptr<Project> New(std::string name, std::string parent_folder_path);
-  static std::shared_ptr<Project> Load(std::string parent_folder_path);
+  //!
+  //! @brief Tries to load the project at location
+  //! 
+  //! @param project_file Path to a project.json
+  static std::shared_ptr<Project> Load(std::string project_file);
 
-  //!
-  //! @brief Sets up the engine to use this project. Editor still needs to be setup separately
-  //!
   void Use();
 
   json ToJson() const override;
   void FromJson(json& js) override;
+  bool Save() const;
 
-  //!
-  //! @brief Assumes scenes in resources/scenes
-  //!
+  //! Regenerates CMake and builds. Blocking - call from a worker thread.
+  //! @param[out] output Captured cmake output
+  bool Build(std::string* output = nullptr);
+
+  std::filesystem::path Root() const { return path; }
+  std::filesystem::path ProjectFile() const { return path / kProjectFile; }
+  std::filesystem::path ResourcesPath() const { return path / "resources"; }
+  std::filesystem::path BuildPath() const { return path / "build"; }
+
   std::string default_scene;
-
-  //!
-  //! @brief Contains the project info;
-  //!
   ProjectInfo project_info;
-
-  //!
-  //! @brief Arguments to be passed to cmake
-  //!
-  std::string cmake_args;
-  //!
-  //! @brief Compiler arguments
-  std::string compiler_args;
-
-  //!
-  //! @brief Builds the project
-  //!
-  void Build();
+  std::string cmake_args; //! Arguments to be passed to cmake
+  std::string compiler_args; //! Arguments to be passed to the compiler
+  BuildInfoOut last_build;
 
 private:
-  std::string path;
-
-  Project()
-  {
-  }
+  std::filesystem::path path;
+  Project() = default;
 };

@@ -1,6 +1,3 @@
-//
-// Created by malan on 20.04.2026.
-//
 #include "Engine.hpp"
 #include "Graphics/Components/ComponentRenderable.hpp"
 #include "Graphics/Graphics.hpp"
@@ -42,7 +39,7 @@ namespace Engine
       consoleSink->set_level(enabled ? spdlog::level::trace : spdlog::level::off);
   }
 
-  void Engine::Engine::Init()
+  void Engine::Engine::Init(std::string config_path)
   {
     ZoneScoped;
     std::shared_ptr<Engine> e = std::make_shared<Engine>();
@@ -52,7 +49,7 @@ namespace Engine
     if (!Config::inst)
     {
       SPDLOG_LOGGER_DEBUG(logger, "Loading config...");
-      Config::inst = std::make_shared<Config>("Engine.ini");
+      Config::inst = std::make_shared<Config>(config_path);
       SPDLOG_LOGGER_INFO(logger, "Loaded config");
     }
     SPDLOG_LOGGER_DEBUG(logger, "Loading Graphics::Main...");

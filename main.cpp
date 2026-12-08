@@ -11,6 +11,8 @@
 #include "Editor/External/Taywee args/args.hpp"
 #include <cstdio>
 #include <cstring>
+
+#include "Editor.hpp"
 #ifdef _WIN32
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
@@ -223,7 +225,10 @@ int main(int argc, char** argv)
   /// Load scene
   {
     ZoneScopedN("Load scene");
-    Engine::Engine::LoadScene();
+    Editor::Editor::Init();
+    auto empty = Engine::Scene::Create();
+    empty->FinalizeCameras({});
+    Engine::Engine::instance->current_scene = empty;
   }
   /// Run
   Engine::Engine::instance->Run();
