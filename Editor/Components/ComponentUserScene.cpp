@@ -262,8 +262,6 @@ Editor::ComponentUserScene::Load()
     SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Cannot load when loaded");
     return;
   }
-  SPDLOG_LOGGER_INFO(ENGINE_UTIL_LOGGER, "ComponentUserScene loading '{}' -> '{}'",
-                     path, FileUtil::sanitizePath(path));
   sceneHolder = std::static_pointer_cast<HolderScene>(HolderScene::Load(path));
   if (sceneHolder == nullptr)
   {

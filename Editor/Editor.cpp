@@ -60,10 +60,7 @@ namespace
     }
     if (patched != 2)
       SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER,
-                       "Editor scene has an invalid amount of required components (CUserScene / CameraC) - the project scene won't be shown");
-
-    SPDLOG_LOGGER_INFO(ENGINE_UTIL_LOGGER, "Editor scene: patched {} ComponentUserScene(s) -> '{}' (project root '{}')",
-                       patched, userScenePath, FileUtil::project_path);
+                       "Editor scene has an invalid amount of required components (CUserScene / CameraC) - the project scene may not be shown/ work properly");
 
     return scene;
   }

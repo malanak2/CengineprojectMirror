@@ -37,8 +37,9 @@ namespace Editor
       }
       else
       {
-        const char* state = user->isPlaying ? (user->isPaused ? "Paused" : "Playing")
-                                            : (user->isLoaded ? "Loaded (editing)" : "Not loaded");
+        const char* state = user->isPlaying
+                              ? (user->isPaused ? "Paused" : "Playing")
+                              : (user->isLoaded ? "Loaded (editing)" : "Not loaded");
         ImGui::Text("State: %s", state);
 
         auto button = [&](const char* label, bool enabled, void (ComponentUserScene::*fn)())
@@ -117,38 +118,6 @@ namespace Editor
             scene->camera = cam;
           }
         }
-      }
-      ImGui::SeparatorText("Render debug");
-      if (auto us = Editor::ActiveUserScene(); us && cam && scene)
-      {
-        ImGui::Text("Editor camera is the active camera: %s", scene->camera == cam ? "yes" : "NO");
-        const glm::mat4 vp = cam->GetProjMatrix() * cam->GetViewMatrix();
-        int found = 0;
-        std::function<void(const std::shared_ptr<Engine::SceneObject>&)> visit =
-          [&](const std::shared_ptr<Engine::SceneObject>& so)
-          {
-            if (so->instance)
-            {
-              if (auto r = so->instance->GetComponent<Engine::Graphics::ComponentRenderable>())
-              {
-                ++found;
-                glm::vec3 wp = so->instance->GetPosition();
-                glm::vec4 clip = vp * glm::vec4(wp, 1.0f);
-                ImGui::Text("%s: model=%s material=%s pos=(%.1f %.1f %.1f)", so->_name.c_str(),
-                            r->model ? "ok" : "NULL", r->material ? "ok" : "NULL", wp.x, wp.y, wp.z);
-                if (clip.w > 0.0f)
-                  ImGui::Text("    ndc=(%.2f %.2f %.2f)  [visible if x,y,z are all within -1..1]",
-                              clip.x / clip.w, clip.y / clip.w, clip.z / clip.w);
-                else
-                  ImGui::Text("    behind the camera (w=%.2f)", clip.w);
-              }
-            }
-            for (const auto& c : so->Children)
-              visit(c);
-          };
-        visit(us);
-        if (found == 0)
-          ImGui::TextDisabled("No renderable components in the user scene");
       }
       ImGui::End();
       if (action) action();
