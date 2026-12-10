@@ -1,5 +1,6 @@
 #include "ComponentUserScene.hpp"
 
+#include "ComponentControllable.hpp"
 #include "Editor.hpp"
 #include "HotScript.hpp"
 #include "ScriptHotReload.hpp"
@@ -204,6 +205,7 @@ Editor::ComponentUserScene::Play()
   scenePlayHolder->SEarlySetup();
   scenePlayHolder->SSetup();
   scenePlayHolder->SOnEnable();
+  Editor::instance->editor_camera.lock()->object.lock()->GetComponent<ComponentControllable>()->DisableAll(true);
   auto scene = object.lock()->sceneobject.lock()->scene.lock();
   scene->camera = scenePlayHolder->FindObject(scenePlayHolder->default_camera)->instance->GetComponent<Engine::Graphics::CameraComponent>();
   isPlaying = true;
@@ -247,6 +249,7 @@ Editor::ComponentUserScene::Stop()
     return;
   }
   auto scene = object.lock()->sceneobject.lock()->scene.lock();
+  Editor::instance->editor_camera.lock()->object.lock()->GetComponent<ComponentControllable>()->EnableAll(true);
   scene->camera = Editor::instance->editor_camera.lock();
   scenePlayHolder->SOnDisable();
   scenePlayHolder->SEnd();

@@ -81,22 +81,14 @@ void Editor::ComponentControllable::EarlySetup()
       if (keybindLook->isEnabled)
       {
         Engine::InputSystem::SetMouseEnabled(true);
-        keybindLook->isEnabled = false;
-        keybindMoveBackward->isEnabled = false;
-        keybindMoveForward->isEnabled = false;
-        keybindMoveLeft->isEnabled = false;
-        keybindMoveRight->isEnabled = false;
+        DisableAll();
         ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
         ImGui::SetMouseCursor(0);
       }
       else
       {
         Engine::InputSystem::SetMouseEnabled(false);
-        keybindLook->isEnabled = true;
-        keybindMoveBackward->isEnabled = true;
-        keybindMoveForward->isEnabled = true;
-        keybindMoveLeft->isEnabled = true;
-        keybindMoveRight->isEnabled = true;
+        EnableAll();
         ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouse;
         ImGui::SetMouseCursor(-1);
       }
@@ -110,6 +102,27 @@ void Editor::ComponentControllable::LateEnd() { ReleaseKeybinds(true); }
 Editor::ComponentControllable::~ComponentControllable()
 {
   ReleaseKeybinds(false);
+}
+void Editor::ComponentControllable::DisableAll(bool includeEsc) {
+  keybindLook->isEnabled = false;
+  keybindMoveBackward->isEnabled = false;
+  keybindMoveForward->isEnabled = false;
+  keybindMoveLeft->isEnabled = false;
+  keybindMoveRight->isEnabled = false;
+  if (includeEsc) {
+    keybindControll->isEnabled = false;
+  }
+}
+void Editor::ComponentControllable::EnableAll(bool includeEsc) {
+  keybindLook->isEnabled = true;
+  keybindMoveBackward->isEnabled = true;
+  keybindMoveForward->isEnabled = true;
+  keybindMoveLeft->isEnabled = true;
+  keybindMoveRight->isEnabled = true;
+
+  if (includeEsc) {
+    keybindControll->isEnabled = true;
+  }
 }
 
 void Editor::ComponentControllable::ReleaseKeybinds(bool restoreMouse)

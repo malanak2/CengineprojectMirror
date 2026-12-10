@@ -17,6 +17,8 @@ namespace Editor
     ~ComponentControllable() override;
     [[=Engine::Attr::Serialize{}]][[=Engine::Attr::Editor{}]] float movespeed = 1;
     [[=Engine::Attr::Serialize{}]][[=Engine::Attr::Editor{}]] float sensitivity = 1;
+    void DisableAll(bool includeEsc= false);
+    void EnableAll(bool includeEsc= false);
 
   private:
     std::shared_ptr<Engine::Keybind> keybindMoveForward;
