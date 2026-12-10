@@ -1,5 +1,7 @@
 #include "ImGuiRegistrar.hpp"
 
+#include "Testing/Testing.hpp"
+
 void Editor::ImGuiR::ImGuiRegistrar::Register()
 {
   windows.insert(windows.end(), std::make_shared<WindowScene>());

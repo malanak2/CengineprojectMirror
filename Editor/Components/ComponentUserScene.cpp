@@ -204,6 +204,8 @@ Editor::ComponentUserScene::Play()
   scenePlayHolder->SEarlySetup();
   scenePlayHolder->SSetup();
   scenePlayHolder->SOnEnable();
+  auto scene = object.lock()->sceneobject.lock()->scene.lock();
+  scene->camera = scenePlayHolder->FindObject(scenePlayHolder->default_camera)->instance->GetComponent<Engine::Graphics::CameraComponent>();
   isPlaying = true;
   isPaused = false;
   Engine::Engine::isSimulationEnabled = true;
@@ -244,6 +246,8 @@ Editor::ComponentUserScene::Stop()
                        "Tried to stop when not in play mode");
     return;
   }
+  auto scene = object.lock()->sceneobject.lock()->scene.lock();
+  scene->camera = Editor::instance->editor_camera.lock();
   scenePlayHolder->SOnDisable();
   scenePlayHolder->SEnd();
   scenePlayHolder->SLateEnd();

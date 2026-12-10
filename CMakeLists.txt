@@ -108,6 +108,10 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(implot)
 
+if (NOT DEFINED FETCHCONTENT_BASE_DIR)
+  set(FETCHCONTENT_BASE_DIR ${CMAKE_BINARY_DIR}/_deps)
+endif ()
+
 add_library(implot STATIC
         ${implot_SOURCE_DIR}/implot.cpp
         ${implot_SOURCE_DIR}/implot_demo.cpp
@@ -188,6 +192,10 @@ endif ()
 target_compile_definitions(cengineeditor PRIVATE
         CENGINE_ROOT_DIR="${CMAKE_SOURCE_DIR}"
         CENGINE_CXX_COMPILER="${CMAKE_CXX_COMPILER}")
+target_compile_definitions(cengineeditor PRIVATE
+        CENGINE_C_COMPILER="${CMAKE_C_COMPILER}"
+        CENGINE_CMAKE_GENERATOR="${CMAKE_GENERATOR}"
+        CENGINE_MAKE_PROGRAM="${CMAKE_MAKE_PROGRAM}")
 if (DEBUG)
   target_compile_definitions(cengineeditor PUBLIC SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_DEBUG)
   target_include_directories(cengineeditor PUBLIC ${IMGUI_TE_DIR})
@@ -214,6 +222,13 @@ if (UNIX AND NOT APPLE)
 endif ()
 add_subdirectory(Engine)
 target_compile_options(cengineeditor PUBLIC -freflection)
+file(TO_CMAKE_PATH "${CMAKE_TOOLCHAIN_FILE}" CENGINE_TOOLCHAIN_FILE_FWD)
+file(TO_CMAKE_PATH "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib/pkgconfig" CENGINE_VCPKG_PKGCONFIG_FWD)
+target_compile_definitions(cengineeditor PRIVATE
+        CENGINE_TOOLCHAIN_FILE="${CENGINE_TOOLCHAIN_FILE_FWD}"
+        CENGINE_VCPKG_TRIPLET="${VCPKG_TARGET_TRIPLET}"
+        CENGINE_VCPKG_PKGCONFIG="${CENGINE_VCPKG_PKGCONFIG_FWD}")
+target_compile_definitions(cengineeditor PRIVATE CENGINE_DEPS_DIR="${FETCHCONTENT_BASE_DIR}")
 target_link_libraries(cengineeditor PRIVATE spdlog::spdlog imgui::imgui implot::implot Tracy::TracyClient)
 target_link_libraries(cengineeditor PRIVATE ${CMAKE_DL_LIBS})
 target_link_libraries(cengineeditor PUBLIC cengine)

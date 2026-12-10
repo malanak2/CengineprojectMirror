@@ -71,21 +71,23 @@ namespace Editor
                         &Config::inst->graphics->renderBoundingBox);
         ImGui::Checkbox("Enable simulation",
                         &Engine::Engine::isSimulationEnabled);
-        auto activeCam = root->camera;
+        auto users = Editor::instance->user_scene.lock();
+
+        auto activeCam = users->GetActiveScene()->camera;
         auto activeCamObj = activeCam ? activeCam->object.lock() : nullptr;
         if (ImGui::BeginCombo("Scene camera",
                               activeCamObj ? activeCamObj->sceneobject.lock()->_name.c_str() : "nullptr"))
         {
-          for (auto& cam : Engine::Engine::instance->current_scene->cameras)
+          for (auto& cam : users->GetActiveScene()->cameras)
           {
             bool is_selected =
-              (Engine::Engine::instance->current_scene->camera == cam);
+              (users->GetActiveScene()->camera == cam);
             if (ImGui::Selectable(cam->object.lock()
                                     ? cam->object.lock()->sceneobject.lock()->_name.c_str()
                                     : "nullptr",
                                   is_selected))
             {
-              Engine::Engine::instance->current_scene->camera = cam;
+              users->GetActiveScene()->camera = cam;
             }
             if (is_selected)
               ImGui::SetItemDefaultFocus();
@@ -93,19 +95,18 @@ namespace Editor
           ImGui::EndCombo();
         }
         if (ImGui::BeginCombo("Default camera",
-                              Engine::Engine::instance->current_scene
-                                                      ->default_camera.c_str()))
+         users->GetActiveScene()->default_camera.c_str()))
         {
-          for (auto& cam : Engine::Engine::instance->current_scene->cameras)
+          for (auto& cam : users->GetActiveScene()->cameras)
           {
             bool is_selected =
-              (Engine::Engine::instance->current_scene->camera == cam);
+              (users->GetActiveScene()->camera == cam);
             if (ImGui::Selectable(cam->object.lock()
                                     ? cam->object.lock()->sceneobject.lock()->_name.c_str()
                                     : "nullptr",
                                   is_selected))
             {
-              Engine::Engine::instance->current_scene->default_camera =
+              users->GetActiveScene()->default_camera =
                 cam->object.lock() ? cam->object.lock()->sceneobject.lock()->_name : "nullptr";
             }
             if (is_selected)

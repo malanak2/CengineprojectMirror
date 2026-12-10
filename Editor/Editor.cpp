@@ -7,7 +7,6 @@
 #include "Project.hpp"
 #include "RecentProjects.hpp"
 #include <functional>
-#include <netinet/in.h>
 
 #include "Config/Config.hpp"
 #include "Util/FileUtil.hpp"

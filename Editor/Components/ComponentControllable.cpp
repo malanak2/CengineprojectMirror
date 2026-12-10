@@ -93,6 +93,7 @@ void Editor::ComponentControllable::EarlySetup()
       {
         Engine::InputSystem::SetMouseEnabled(false);
         keybindLook->isEnabled = true;
+        keybindMoveBackward->isEnabled = true;
         keybindMoveForward->isEnabled = true;
         keybindMoveLeft->isEnabled = true;
         keybindMoveRight->isEnabled = true;

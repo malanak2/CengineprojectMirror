@@ -262,6 +262,20 @@ int main(int argc, char** argv)
     static std::mutex m;
     return m;
   }
+std::string PkgEnvPrefix()
+  {
+    const std::string dir = CENGINE_VCPKG_PKGCONFIG;
+    if (dir.empty() || dir.starts_with("/")) return "";
+#ifdef _WIN32
+    const char sep = ';';
+#else
+    const char sep = ':';
+#endif
+    std::string value = dir;
+    if (const char* cur = std::getenv("PKG_CONFIG_PATH"); cur && *cur)
+      value += sep + std::string(cur);
+    return "cmake -E env " + Quote("PKG_CONFIG_PATH=" + value) + " ";
+  }
 } // namespace
 
 std::shared_ptr<Project> Project::New(std::string name, std::string parent_folder_path)
@@ -395,16 +409,45 @@ bool Project::Save() const
 {
   return WriteText(ProjectFile(), ToJson().dump(2));
 }
-
 bool Project::Configure(std::string* output)
 {
   std::string local;
   std::string& out = output ? *output : local;
+  const std::string generator = CENGINE_CMAKE_GENERATOR;
 
-  std::string cfg = "cmake -S " + Quote(Fwd(path)) + " -B " + Quote(Fwd(BuildPath())) + " -DCMAKE_BUILD_TYPE=Release";
+  {
+    std::error_code ec;
+    auto cache = BuildPath() / "CMakeCache.txt";
+    if (fs::exists(cache, ec) && !generator.empty())
+    {
+      std::ifstream in(cache);
+      std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+      if (text.find("CMAKE_GENERATOR:INTERNAL=" + generator) == std::string::npos)
+      {
+        SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Generator changed - wiping {}", BuildPath().generic_string());
+        fs::remove_all(BuildPath(), ec);
+      }
+    }
+  }
+  std::string cfg = PkgEnvPrefix() + "cmake -S " + Quote(Fwd(path)) + " -B " + Quote(Fwd(BuildPath())) +
+      " -DCMAKE_BUILD_TYPE=Release";
+  if (std::string tc = CENGINE_TOOLCHAIN_FILE; !tc.empty()) cfg += " -DCMAKE_TOOLCHAIN_FILE=" + Quote(tc);
+  if (std::string tr = CENGINE_VCPKG_TRIPLET; !tr.empty()) cfg += " -DVCPKG_TARGET_TRIPLET=" + Quote(tr);
+  // Without -G, Windows defaults to Visual Studio, which ignores CMAKE_CXX_COMPILER and uses MSVC
+  if (!generator.empty()) cfg += " -G " + Quote(generator);
+  if (std::string mk = CENGINE_MAKE_PROGRAM; !mk.empty()) cfg += " -DCMAKE_MAKE_PROGRAM=" + Quote(mk);
+  if (std::string c = CENGINE_C_COMPILER; !c.empty()) cfg += " -DCMAKE_C_COMPILER=" + Quote(c);
   if (std::string cxx = CENGINE_CXX_COMPILER; !cxx.empty()) cfg += " -DCMAKE_CXX_COMPILER=" + Quote(cxx);
+  {
+    const fs::path deps = CENGINE_DEPS_DIR;
+    const std::pair<const char*, const char*> shared[] = {{"TRACY", "tracy-src"}, {"INIPP", "inipp-src"}};
+    std::error_code ec;
+    for (const auto& [var, dir] : shared)
+      if (fs::exists(deps / dir, ec))
+        cfg += std::string(" -DFETCHCONTENT_SOURCE_DIR_") + var + "=" + Quote(Fwd(deps / dir));
+  }
 #ifdef DEBUG
-  cfg += " -DDEBUG=true"; // plugins must see the same DEBUG-dependent layouts as the editor
+  cfg += " -DDEBUG=true";
 #endif
   if (!compiler_args.empty()) cfg += " -DCMAKE_CXX_FLAGS=" + Quote(compiler_args);
   if (!cmake_args.empty()) cfg += " " + cmake_args;
@@ -427,7 +470,7 @@ bool Project::Build(std::string* output)
   if (!Configure(&out))
     return last_build.success = false;
 
-  std::string bld = "cmake --build " + Quote(Fwd(BuildPath())) + " --parallel";
+  std::string bld = PkgEnvPrefix() + "cmake --build " + Quote(Fwd(BuildPath())) + " --parallel";
   SPDLOG_LOGGER_INFO(log, "Building: {}", bld);
   bool ok = Run(bld, &out) == 0;
   last_build.success = ok;
@@ -445,10 +488,12 @@ bool Project::BuildScripts(std::string* output)
   std::string& out = output ? *output : local;
 
   std::error_code ec;
-  if (!fs::exists(BuildPath() / "CMakeCache.txt", ec) && !Configure(&out))
+  const bool configured = fs::exists(BuildPath() / "CMakeCache.txt", ec) &&
+    (fs::exists(BuildPath() / "build.ninja", ec) || fs::exists(BuildPath() / "Makefile", ec));
+  if (!configured && !Configure(&out))
     return false;
 
-  std::string bld = "cmake --build " + Quote(Fwd(BuildPath())) + " --target scripts --parallel";
+  std::string bld = PkgEnvPrefix() + "cmake --build " + Quote(Fwd(BuildPath())) + " --target scripts --parallel";
   SPDLOG_LOGGER_INFO(ENGINE_UTIL_LOGGER, "Building scripts: {}", bld);
   return Run(bld, &out) == 0;
 }
