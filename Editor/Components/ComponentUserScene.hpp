@@ -134,10 +134,14 @@ namespace Editor
     }]] void Save();
 
     std::shared_ptr<HolderScene> GetActiveScene() const;
+    void HotUnload();
+    void HotRestore();
 
   private:
     std::shared_ptr<HolderScene> sceneHolder;
     bool hasDisabled = false;
     std::shared_ptr<HolderScene> scenePlayHolder;
+    std::optional<Engine::JsonFileBase> hotSnapshot;
+    void LoadFrom(const Engine::JsonFileBase* snapshot);
   };
 } // namespace Editor

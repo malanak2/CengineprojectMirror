@@ -1,37 +1,71 @@
 #pragma once
+#include <chrono>
+#include <filesystem>
+#include <functional>
+#include <future>
 #include <map>
 #include <memory>
+#include <string>
 
 #include "HotScript.hpp"
-#include "ScriptSystem.hpp"
-#include "Util/EnumToString.hpp"
-
-#ifdef COMPONENT_EXPORT_FUNCITONS
-#undef COMPONENT_EXPORT_FUNCTIONS
-#endif
-
-#define COMPONENT_EXPORT_FUNCTIONS(ComponentName)                           \
-    extern "C" void Register(Engine::Main::ScriptSystem* sys) { sys->RegisterScript<ComponentName>(); }\
-    extern "C" void Unregister(Engine::Main::ScriptSystem* sys) { sys->UnregisterScript<ComponentName>(); }
 
 namespace Editor
 {
+  class ComponentUserScene;
+
   class ScriptHotReload
   {
   public:
-    static bool Init(std::filesystem::path folder);
-    static void Reload();
+    using BuildFn = std::function<bool(std::string* output)>;
+
+    //! @param sourceDir  project/src
+    //! @param moduleDir  project/build/hotreload
+    //! @param build      Builds the `scripts` target (runs on a worker thread)
+    static bool Init(std::filesystem::path sourceDir, std::filesystem::path moduleDir, BuildFn build);
+    //! Loads modules that already exist in moduleDir (call before the user scene is loaded)
+    static void LoadExisting(ComponentUserScene& scene);
+    static void Tick(ComponentUserScene& scene);
     static void Terminate();
+    static bool IsBuilding();
+
     static std::shared_ptr<ScriptHotReload> instance;
 
   private:
-    std::filesystem::path folder;
-    std::map<std::filesystem::path, std::shared_ptr<HotScript>> scripts;
-    std::vector<std::filesystem::path> New = {};
-    std::vector<std::filesystem::path> Changed = {};
-    std::vector<std::filesystem::path> Renamed_Old = {};
-    std::vector<std::filesystem::path> Renamed_New = {};
-    std::vector<std::filesystem::path> Deleted = {};
-    bool changed = false;
+    struct FileStamp
+    {
+      std::filesystem::file_time_type time;
+      std::uintmax_t size = 0;
+      bool operator==(const FileStamp&) const = default;
+    };
+    using Snapshot = std::map<std::filesystem::path, FileStamp>;
+
+    struct BuildResult
+    {
+      bool ok = false;
+      std::string output;
+    };
+
+    Snapshot ScanSources() const;
+    void StartBuild();
+    //! @return false if it has to be retried later (e.g. scene is playing)
+    bool ApplyModules(ComponentUserScene& scene);
+
+    std::filesystem::path sourceDir;
+    std::filesystem::path moduleDir;
+    BuildFn builder;
+
+    Snapshot known;
+    std::chrono::steady_clock::time_point lastPoll{};
+    std::chrono::steady_clock::time_point lastChange{};
+    bool sourcesDirty = false;
+
+    bool building = false;
+    std::future<BuildResult> buildFuture;
+    bool applyPending = false;
+
+    std::map<std::filesystem::path, std::unique_ptr<HotScript>> modules;
+
+  public:
+    ScriptHotReload() = default;
   };
 }

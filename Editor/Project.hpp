@@ -60,6 +60,10 @@ public:
   //! Regenerates CMake and builds. Blocking - call from a worker thread.
   //! @param[out] output Captured cmake output
   bool Build(std::string* output = nullptr);
+  //! Runs cmake configure.
+  bool Configure(std::string* output = nullptr);
+  //! Blocking - called from a worker thread by ScriptHotReload.
+  bool BuildScripts(std::string* output = nullptr);
 
   std::filesystem::path Root() const { return path; }
   std::filesystem::path ProjectFile() const { return path / kProjectFile; }

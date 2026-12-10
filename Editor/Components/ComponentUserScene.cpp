@@ -137,8 +137,10 @@ void Editor::ComponentUserScene::Setup()
 
 void Editor::ComponentUserScene::OnEnable()
 {
-  ScriptHotReload::Init(Editor::Editor::instance->project->ResourcesPath() / ".." / "srcs");
-  ScriptHotReload::Reload();
+  auto project = Editor::Editor::instance->project;
+  ScriptHotReload::Init(project->Root() / "src", project->BuildPath() / "hotreload",
+                        [project](std::string* out) { return project->BuildScripts(out); });
+  ScriptHotReload::LoadExisting(*this);
   Load();
 }
 
@@ -157,6 +159,7 @@ void Editor::ComponentUserScene::OnDisable()
 
 void Editor::ComponentUserScene::Update()
 {
+  ScriptHotReload::Tick(*this);
   if (isLoaded && isPlaying && !isPaused)
   {
     for (const auto& var : scenePlayHolder->Children)
@@ -260,24 +263,48 @@ bool Editor::ComponentUserScene::CanLoad() const
 void
 Editor::ComponentUserScene::Load()
 {
+  LoadFrom(nullptr);
+}
+
+void Editor::ComponentUserScene::LoadFrom(const Engine::JsonFileBase* snapshot)
+{
   if (isPlaying)
   {
     SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Cannot load scene while playing");
     return;
   }
-
   if (isLoaded)
   {
     SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Cannot load when loaded");
     return;
   }
-  sceneHolder = std::static_pointer_cast<HolderScene>(HolderScene::Load(path));
+
+  if (snapshot)
+  {
+    Engine::CameraList cams;
+    try
+    {
+      sceneHolder = HolderScene::CreateFromSnapshot(*snapshot, path, object.lock()->sceneobject.lock(), cams);
+      sceneHolder->FinalizeCameras(cams);
+    }
+    catch (const std::exception& e)
+    {
+      SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER, "Failed to restore scene snapshot: {}", e.what());
+      sceneHolder = nullptr;
+    }
+  }
+  else
+  {
+    sceneHolder = std::static_pointer_cast<HolderScene>(HolderScene::Load(path));
+    if (sceneHolder)
+      sceneHolder->SetParent(object.lock()->sceneobject.lock());
+  }
+
   if (sceneHolder == nullptr)
   {
     SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Tried to load scene, but nullptr");
     return;
   }
-  sceneHolder->SetParent(object.lock()->sceneobject.lock());
   ptrpath = &sceneHolder->path;
   // We will manage the object here - no checking if it is enabled needed;
   sceneHolder->saveable = false;
@@ -287,6 +314,26 @@ Editor::ComponentUserScene::Load()
   sceneHolder->SSetup();
   sceneHolder->SOnEnable();
   isLoaded = true;
+}
+
+void Editor::ComponentUserScene::HotUnload()
+{
+  hotSnapshot.reset();
+  if (!isLoaded || isPlaying) return;
+  hotSnapshot = sceneHolder->Snapshot();
+  Unload();
+}
+
+void Editor::ComponentUserScene::HotRestore()
+{
+  if (isLoaded || isPlaying) return;
+  if (hotSnapshot)
+  {
+    auto snap = std::move(*hotSnapshot);
+    hotSnapshot.reset();
+    LoadFrom(&snap);
+    if (!isLoaded) Load();
+  }
 }
 
 bool Editor::ComponentUserScene::CanUnload() const

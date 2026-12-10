@@ -5,10 +5,24 @@
 #include <typeindex>
 #include "Util/GlmJson.hpp"
 
-#ifndef COMPONENT_EXPORT_FUNCTIONS
-#define COMPONENT_EXPORT_FUNCTIONS
+#ifdef CENGINE_HOTRELOAD_MODULE
+#if defined(_WIN32)
+#define PLUGIN_EXPORT extern "C" __declspec(dllexport)
+#else
+#define PLUGIN_EXPORT extern "C" __attribute__((visibility("default")))
 #endif
-
+#define COMPONENT_EXPORT_FUNCTIONS(ComponentName)                                              \
+  PLUGIN_EXPORT void Register(Engine::Main::ScriptSystem* sys)                                 \
+  {                                                                                            \
+    sys->RegisterScript<ComponentName>();                                                      \
+  }                                                                                            \
+  PLUGIN_EXPORT void Unregister(Engine::Main::ScriptSystem* sys)                               \
+  {                                                                                            \
+    sys->UnregisterScript<ComponentName>();                                                    \
+  }
+#else
+#define COMPONENT_EXPORT_FUNCTIONS(ComponentName)
+#endif
 // Annotation parser made with help of AI
 namespace Engine
 {
@@ -116,8 +130,8 @@ namespace Engine
 
     struct ScriptInfo
     {
-      std::string_view name;
-      std::string_view displayname;
+      std::string name;
+      std::string displayname;
       bool intendedNoRenderers;
       bool hideInEditor;
       std::type_index type;
@@ -230,7 +244,8 @@ namespace Engine
         auto [it, inserted] = by_type.try_emplace(
           std::type_index(typeid(T)),
           ScriptInfo{
-            attr.name, attr.displayname, attr.intendedNoRenderers, attr.hideInEditor, std::type_index(typeid(T)),
+            std::string(std::string_view(attr.name)), std::string(std::string_view(attr.displayname)),
+            attr.intendedNoRenderers, attr.hideInEditor, std::type_index(typeid(T)),
             &make<T>, toJsonWrapper, fromJsonWrapper
           });
 
@@ -323,5 +338,7 @@ namespace Engine
     };
 
     void RegisterEngineScripts();
+
+    using RegisterPluginFn = void(*)(ScriptSystem* sys);
   } // namespace Main
 } // namespace Engine

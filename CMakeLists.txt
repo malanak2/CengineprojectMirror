@@ -175,6 +175,12 @@ add_executable(cengineeditor
         Editor/Project.cpp
         Editor/Editor.cpp
         Editor/ImGui/WindowProject.hpp
+        Editor/ScriptHotReload.cpp
+        Editor/ScriptHotReload.hpp
+        Editor/HotScript.hpp
+        Editor/HotScriptLinux.cpp
+        Editor/HotScriptWindows.cpp
+        Editor/ScriptHotReload.cpp
 )
 if (WIN32)
   set_target_properties(cengineeditor PROPERTIES WIN32_EXECUTABLE ON)
@@ -209,6 +215,7 @@ endif ()
 add_subdirectory(Engine)
 target_compile_options(cengineeditor PUBLIC -freflection)
 target_link_libraries(cengineeditor PRIVATE spdlog::spdlog imgui::imgui implot::implot Tracy::TracyClient)
+target_link_libraries(cengineeditor PRIVATE ${CMAKE_DL_LIBS})
 target_link_libraries(cengineeditor PUBLIC cengine)
 install(TARGETS cengineeditor cengine cengineutil
         RUNTIME DESTINATION .
