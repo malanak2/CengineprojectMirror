@@ -140,7 +140,7 @@ namespace Editor
         if (ImGui::MenuItem("New Object"))
         {
           auto o = std::make_shared<Engine::Object>();
-          scene->Instantiate(o, scene->SelfScene());
+          scene->Instantiate(o, scene->SelfScene(), false, Editor::instance->state == EngineState::EDIT);
         }
         ImGui::EndPopup();
       }
@@ -363,19 +363,19 @@ namespace Editor
         ImGui::InputText(("Scene file##" + objName).c_str(), nestedPathBuf, sizeof(nestedPathBuf));
         if (ImGui::MenuItem(("Add nested scene here##" + objName).c_str()))
         {
-          activeScene->InstantiateScene(nestedPathBuf, so);
+          activeScene->InstantiateScene(nestedPathBuf, so, Editor::instance->state == EngineState::EDIT);
         }
         if (ImGui::MenuItem(("New Object##" + objName).c_str()))
         {
           auto o = std::make_shared<Engine::Object>();
           activeScene->Instantiate(
-            o, obj->sceneobject.lock());
+            o, obj->sceneobject.lock(), false, Editor::instance->state == EngineState::EDIT);
         }
         if (ImGui::MenuItem(("New Prefab Object##" + objName).c_str()))
         {
           auto o = std::make_shared<Engine::Object>();
           activeScene->Instantiate(
-            o, obj->sceneobject.lock(), true);
+            o, obj->sceneobject.lock(), true, Editor::instance->state == EngineState::EDIT);
         }
         if (ImGui::MenuItem(("Delete##" + objName).c_str()))
         {
