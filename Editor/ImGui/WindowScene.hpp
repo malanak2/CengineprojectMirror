@@ -140,7 +140,7 @@ namespace Editor
         if (ImGui::MenuItem("New Object"))
         {
           auto o = std::make_shared<Engine::Object>();
-          scene->Instantiate(o, scene->SelfScene());
+          scene->Instantiate(o, scene->SelfScene(), false, Editor::instance->state == EngineState::EDIT);
         }
         ImGui::EndPopup();
       }
@@ -369,7 +369,7 @@ namespace Editor
         {
           auto o = std::make_shared<Engine::Object>();
           activeScene->Instantiate(
-            o, obj->sceneobject.lock());
+            o, obj->sceneobject.lock(), false, Editor::instance->state == EngineState::EDIT);
         }
         if (ImGui::MenuItem(("New Prefab Object##" + objName).c_str()))
         {

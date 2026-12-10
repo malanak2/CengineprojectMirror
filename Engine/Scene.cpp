@@ -753,8 +753,8 @@ namespace Engine
     {
       if (!child->saveable)
       {
-        SPDLOG_LOGGER_DEBUG(ENGINE_UTIL_LOGGER,
-                            "Skipping object {} - is not saveable", child->_name);
+        SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER,
+                           "Skipping object {} - is not saveable", child->_name);
         continue;
       }
       sj.children.push_back(child->ToJson());
