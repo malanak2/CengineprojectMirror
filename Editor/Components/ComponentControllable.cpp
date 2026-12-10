@@ -69,6 +69,9 @@ void Editor::ComponentControllable::EarlySetup()
     },
     false);
   keybindLook->isEnabled = false;
+  keybindMoveForward->isEnabled = false;
+  keybindMoveLeft->isEnabled = false;
+  keybindMoveRight->isEnabled = false;
   keybindControll = Engine::InputSystem::NewKeybind(
     "keybind-control", GLFW_KEY_ESCAPE, GLFW_KEY_ESCAPE, 0,
     Engine::KeypressType::PRESS,
@@ -79,6 +82,10 @@ void Editor::ComponentControllable::EarlySetup()
       {
         Engine::InputSystem::SetMouseEnabled(true);
         keybindLook->isEnabled = false;
+        keybindMoveBackward->isEnabled = false;
+        keybindMoveForward->isEnabled = false;
+        keybindMoveLeft->isEnabled = false;
+        keybindMoveRight->isEnabled = false;
         ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
         ImGui::SetMouseCursor(0);
       }
@@ -86,6 +93,9 @@ void Editor::ComponentControllable::EarlySetup()
       {
         Engine::InputSystem::SetMouseEnabled(false);
         keybindLook->isEnabled = true;
+        keybindMoveForward->isEnabled = true;
+        keybindMoveLeft->isEnabled = true;
+        keybindMoveRight->isEnabled = true;
         ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouse;
         ImGui::SetMouseCursor(-1);
       }

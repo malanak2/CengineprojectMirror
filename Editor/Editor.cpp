@@ -59,8 +59,8 @@ namespace
       }
     }
     if (patched != 2)
-      SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER,
-                       "Editor scene has an invalid amount of required components (CUserScene / CameraC) - the project scene may not be shown/ work properly");
+      SPDLOG_LOGGER_ERROR(ENGINE_UTIL_LOGGER,
+                        "Editor scene has an invalid amount of required components (CUserScene / CameraC) - the project scene may not be shown/ work properly");
 
     return scene;
   }

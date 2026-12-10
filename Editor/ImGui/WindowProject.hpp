@@ -78,11 +78,22 @@ namespace Editor
         status = Editor::Load(p.string()) ? "" : "Failed to open " + p.string() + " - see log for details";
       }
       if (create)
-        status = Editor::NewProject(name, parent) ? "" : "Failed to create project - see log for details";
+      {
+        auto b = Editor::NewProject(name, parent);
+        if (!b)
+        {
+          SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Failed to create scene");
+        }
+        else
+        {
+          SPDLOG_LOGGER_INFO(ENGINE_UTIL_LOGGER, "Created scene {}", name);
+        }
+        status = b ? "" : "Failed to create project - see log for details";
+      }
     }
 
   private:
-    char name[128] = "My Project";
+    char name[128] = "my_project";
     char parent[512] = "";
     char openPath[512] = "";
     std::string status;

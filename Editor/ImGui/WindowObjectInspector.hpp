@@ -175,6 +175,10 @@ namespace Editor
       for (const auto& info :
            Engine::Main::ScriptSystem::instance->All())
       {
+        if (info->hideInEditor)
+        {
+          continue;
+        }
         auto name = std::string(info->displayname.data());
         auto it = find(names.begin(), names.end(), name);
 

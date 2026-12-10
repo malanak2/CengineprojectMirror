@@ -5,6 +5,10 @@
 #include <typeindex>
 #include "Util/GlmJson.hpp"
 
+#ifndef COMPONENT_EXPORT_FUNCTIONS
+#define COMPONENT_EXPORT_FUNCTIONS
+#endif
+
 // Annotation parser made with help of AI
 namespace Engine
 {
@@ -46,6 +50,7 @@ namespace Engine
       FixedString<64> name{};
       FixedString<64> displayname{};
       bool intendedNoRenderers = false;
+      bool hideInEditor = false;
     };
 
     struct Serialize
@@ -73,6 +78,8 @@ namespace Engine
       std::meta::info isDisabled = {};
       //! @invertDisabled Inverts the behaviour of @isDisabled
       bool invertDisabled = false;
+
+      bool hideInEditor = false; //! @brief Hide in editor - mainly for technical components of the editor
     };
   }
 
@@ -112,6 +119,7 @@ namespace Engine
       std::string_view name;
       std::string_view displayname;
       bool intendedNoRenderers;
+      bool hideInEditor;
       std::type_index type;
       std::shared_ptr<IComponent> (*create)();
 
@@ -222,7 +230,7 @@ namespace Engine
         auto [it, inserted] = by_type.try_emplace(
           std::type_index(typeid(T)),
           ScriptInfo{
-            attr.name, attr.displayname, attr.intendedNoRenderers, std::type_index(typeid(T)),
+            attr.name, attr.displayname, attr.intendedNoRenderers, attr.hideInEditor, std::type_index(typeid(T)),
             &make<T>, toJsonWrapper, fromJsonWrapper
           });
 

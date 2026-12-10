@@ -692,7 +692,7 @@ namespace Engine
     {
       SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER,
                          "Scene {} has no cameras, creating default camera",
-                         this->path);
+                         this->path != "" ? this->path : "%instantiated%");
       auto camobj = std::make_shared<Object>(self);
       auto so = std::make_shared<SceneObject>();
       so->_name = "Default Camera";

@@ -31,4 +31,6 @@ namespace Editor
     void ReleaseKeybinds(bool restoreMouse);
     float yaw = 0;
   };
+
+  COMPONENT_EXPORT_FUNCTIONS(ComponentControllable);
 } // namespace Editor

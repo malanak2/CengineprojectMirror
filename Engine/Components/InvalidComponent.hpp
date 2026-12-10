@@ -6,7 +6,7 @@
 
 namespace Engine
 {
-  class [[=Attr::Script{}]] InvalidComponent : public IComponent
+  class [[=Attr::Script{.hideInEditor = true}]] InvalidComponent : public IComponent
   {
   public:
     static std::string_view GetNameS() { return "InvalidComponent"; }

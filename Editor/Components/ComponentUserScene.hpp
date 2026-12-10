@@ -62,7 +62,7 @@ namespace Editor
                        Engine::CameraList& cams);
   };
 
-  class[[= Engine::Attr::Script{}]] ComponentUserScene
+  class[[= Engine::Attr::Script{.hideInEditor = true}]] ComponentUserScene
     : public Engine::IComponent
   {
     REGISTER_CLASS(ComponentUserScene)

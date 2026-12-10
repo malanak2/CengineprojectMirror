@@ -1,5 +1,8 @@
 #include "ComponentUserScene.hpp"
 
+#include "Editor.hpp"
+#include "HotScript.hpp"
+#include "ScriptHotReload.hpp"
 #include "Util/FileUtil.hpp"
 
 std::shared_ptr<Engine::Scene> Editor::HolderScene::Load(std::string path)
@@ -132,7 +135,12 @@ void Editor::ComponentUserScene::Setup()
 {
 }
 
-void Editor::ComponentUserScene::OnEnable() { Load(); }
+void Editor::ComponentUserScene::OnEnable()
+{
+  ScriptHotReload::Init(Editor::Editor::instance->project->ResourcesPath() / ".." / "srcs");
+  ScriptHotReload::Reload();
+  Load();
+}
 
 void Editor::ComponentUserScene::OnDisable()
 {
@@ -144,6 +152,7 @@ void Editor::ComponentUserScene::OnDisable()
   {
     Unload();
   }
+  ScriptHotReload::Terminate();
 }
 
 void Editor::ComponentUserScene::Update()

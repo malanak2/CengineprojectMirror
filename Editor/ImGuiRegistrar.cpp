@@ -36,7 +36,7 @@ void Editor::ImGuiR::ImGuiRegistrar::Register()
         ImGuiConfigFlags_NavEnableKeyboard; // Enable Keyboard Controls
 
       io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
-
+      io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
       ImGui::StyleColorsDark();
 
       ImGuiStyle& style = ImGui::GetStyle();
@@ -64,8 +64,8 @@ void Editor::ImGuiR::ImGuiRegistrar::Register()
         ImGuiWindowFlags window_flags =
           ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_MenuBar;
       }
-      //           ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(),
-      //           ImGuiDockNodeFlags_PassthruCentralNode);
+      ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(),
+                                   ImGuiDockNodeFlags_PassthruCentralNode);
       {
         ZoneScopedN("ImGui build up frame");
         const bool editing = Editor::instance && Editor::instance->state == EngineState::EDIT;
