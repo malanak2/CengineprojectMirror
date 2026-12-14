@@ -156,10 +156,6 @@ namespace Editor::ImGuiR
       DrawRenderablePanel(r);
       drawn = true;
     }
-    if (!drawn)
-    {
-      SPDLOG_LOGGER_WARN(ENGINE_UTIL_LOGGER, "Typeid {} not registered", t);
-    }
   }
 
   void ImGuiComponentRenderer::Init()

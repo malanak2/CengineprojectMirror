@@ -232,6 +232,7 @@ target_compile_definitions(cengineeditor PRIVATE CENGINE_DEPS_DIR="${FETCHCONTEN
 target_link_libraries(cengineeditor PRIVATE spdlog::spdlog imgui::imgui implot::implot Tracy::TracyClient)
 target_link_libraries(cengineeditor PRIVATE ${CMAKE_DL_LIBS})
 target_link_libraries(cengineeditor PUBLIC cengine)
+
 install(TARGETS cengineeditor cengine cengineutil
         RUNTIME DESTINATION .
         LIBRARY DESTINATION .)

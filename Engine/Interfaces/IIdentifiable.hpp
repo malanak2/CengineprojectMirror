@@ -8,7 +8,6 @@ namespace Engine
 public:                                                                        \
   std::string_view GetName() override { return #name; }                        \
   static std::string_view GetNameS() { return #name; }                         \
-                                                                               \
 private:
 
   class IIdentifiable

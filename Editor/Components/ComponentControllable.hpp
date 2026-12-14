@@ -17,16 +17,17 @@ namespace Editor
     ~ComponentControllable() override;
     [[=Engine::Attr::Serialize{}]][[=Engine::Attr::Editor{}]] float movespeed = 1;
     [[=Engine::Attr::Serialize{}]][[=Engine::Attr::Editor{}]] float sensitivity = 1;
-    void DisableAll(bool includeEsc= false);
-    void EnableAll(bool includeEsc= false);
+    void DisableAll(bool includeEsc = false);
+    void EnableAll(bool includeEsc = false);
 
-  private:
     std::shared_ptr<Engine::Keybind> keybindMoveForward;
     std::shared_ptr<Engine::Keybind> keybindMoveBackward;
     std::shared_ptr<Engine::Keybind> keybindMoveLeft;
     std::shared_ptr<Engine::Keybind> keybindMoveRight;
     std::shared_ptr<Engine::Keybind> keybindControll;
     std::shared_ptr<Engine::KeybindMouse> keybindLook;
+
+  private:
     double oldx = 0, oldy = 0;
     float currentPitch = 0.0f;
     bool isNew = true;

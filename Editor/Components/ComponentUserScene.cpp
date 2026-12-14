@@ -207,7 +207,8 @@ Editor::ComponentUserScene::Play()
   scenePlayHolder->SOnEnable();
   Editor::instance->editor_camera.lock()->object.lock()->GetComponent<ComponentControllable>()->DisableAll(true);
   auto scene = object.lock()->sceneobject.lock()->scene.lock();
-  scene->camera = scenePlayHolder->FindObject(scenePlayHolder->default_camera)->instance->GetComponent<Engine::Graphics::CameraComponent>();
+  scene->camera = scenePlayHolder->FindObject(scenePlayHolder->default_camera)->instance->GetComponent<
+    Engine::Graphics::CameraComponent>();
   isPlaying = true;
   isPaused = false;
   Engine::Engine::isSimulationEnabled = true;
@@ -249,7 +250,8 @@ Editor::ComponentUserScene::Stop()
     return;
   }
   auto scene = object.lock()->sceneobject.lock()->scene.lock();
-  Editor::instance->editor_camera.lock()->object.lock()->GetComponent<ComponentControllable>()->EnableAll(true);
+  Editor::instance->editor_camera.lock()->object.lock()->GetComponent<ComponentControllable>()->keybindControll->
+                    isEnabled = true;
   scene->camera = Editor::instance->editor_camera.lock();
   scenePlayHolder->SOnDisable();
   scenePlayHolder->SEnd();
