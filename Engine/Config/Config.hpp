@@ -37,6 +37,11 @@ public:
     bool renderBoundingBox;
   };
 
+  class Text {
+  public:
+    std::string defaultFont; //! The default font. Should be allways available.
+    unsigned int defaultFontSize; //! The default font size
+  };
   class Defaults
   {
   public:
@@ -53,6 +58,7 @@ public:
   std::unique_ptr<Graphics> graphics;
   std::unique_ptr<Window> window;
   std::unique_ptr<Defaults> defaults;
+  std::unique_ptr<Text> text;
 
   Config(std::string file_path);
   static std::shared_ptr<Config> inst;

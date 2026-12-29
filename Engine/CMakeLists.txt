@@ -33,6 +33,7 @@ find_package(PkgConfig REQUIRED)
 find_package(nlohmann_json REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(assimp REQUIRED)
+find_package(Freetype REQUIRED)
 
 find_package(FFMPEG QUIET)
 if (FFMPEG_FOUND)
@@ -126,6 +127,10 @@ add_library(cengine SHARED Engine.hpp Engine.cpp
         Graphics/Components/ComponentVideoPlayer.cpp
         Graphics/Components/ComponentVideoPlayer.hpp
         Networking/NetworkSystem.cpp
+        Graphics/TextTextureProvider.cpp
+        Graphics/TextTextureProvider.hpp
+        Graphics/Components/ComponentTextRenderer.hpp
+        Graphics/Components/ComponentTextRenderer.cpp
 )
 
 target_include_directories(cengine PUBLIC External/glad/include)
@@ -145,7 +150,7 @@ endif ()
 
 set_target_properties(cengine PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
 target_link_libraries(cengine PUBLIC cengineutil spdlog::spdlog)
-target_link_libraries(cengine PUBLIC glfw inicpp::inicpp cengineutil OpenGL::GL nlohmann_json::nlohmann_json glm::glm assimp::assimp)
+target_link_libraries(cengine PUBLIC glfw inicpp::inicpp cengineutil OpenGL::GL nlohmann_json::nlohmann_json glm::glm assimp::assimp Freetype::Freetype)
 target_link_libraries(cengine PRIVATE ${FFMPEG_TARGET})
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   target_link_libraries(cengine PUBLIC stdc++exp)

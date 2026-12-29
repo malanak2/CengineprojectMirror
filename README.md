@@ -26,6 +26,7 @@
     ```bash
     pacman -Syu libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev
     ```
+* [freetype](https://freetype.org/)
 #### Automatically installed
 * [Tracy](https://github.com/wolfpld/tracy)
 * [Dear ImGui](https://github.com/ocornut/imgui)

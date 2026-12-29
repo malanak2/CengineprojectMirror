@@ -5,6 +5,7 @@
 #include "Material.hpp"
 #include "Physics/PhysicsSystem.hpp"
 #include "Scene.hpp"
+#include "TextTextureProvider.hpp"
 #include "Texture.hpp"
 #include "Util/LoggerUtil.hpp"
 #include "tracy/TracyOpenGL.hpp"
@@ -103,6 +104,7 @@ namespace Engine::Graphics
     glfwGetWindowSize(instance->window, &Engine::Engine::width,
                       &Engine::Engine::height);
 
+
     SPDLOG_LOGGER_DEBUG(logger, "Glfw window created, {}x{}",
                         Engine::Engine::width, Engine::Engine::height);
     if (instance->window == NULL)
@@ -114,6 +116,8 @@ namespace Engine::Graphics
     SPDLOG_LOGGER_INFO(logger, "GLFW window created successfully.");
     glfwMakeContextCurrent(instance->window);
 
+    // Vsync
+
     if (config->graphics->enableVsync)
     {
       glfwSwapInterval(1);
@@ -123,18 +127,24 @@ namespace Engine::Graphics
       glfwSwapInterval(0);
     }
 
+    // Run Init hooks
     for (const auto& f : *instance->init)
     {
       f();
     }
 
+
+    // Init glad
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
     {
       SPDLOG_LOGGER_ERROR(spdlog::get("console"), "Failed to initialize GLAD.");
       return -1;
     }
 
+
     TracyGpuContext;
+
+    // Viewport and gl flags setup
     glViewport(0, 0, Engine::Engine::width, Engine::Engine::height);
     glfwSetFramebufferSizeCallback(instance->window, framebuffer_size_callback);
     glEnable(GL_DEPTH_TEST);
@@ -145,6 +155,7 @@ namespace Engine::Graphics
     {
       glEnable(GL_MULTISAMPLE);
     }
+
 
     // Load fallback texture
     FallbackTexture = std::make_shared<Texture>(
@@ -157,6 +168,13 @@ namespace Engine::Graphics
     }
     SPDLOG_LOGGER_DEBUG(ENGINE_UTIL_LOGGER, "Loaded fallback texture to {}",
                         FallbackTexture->texture);
+
+    // Initialize Text Texture Provider
+    SPDLOG_LOGGER_DEBUG(ENGINE_UTIL_LOGGER, "Initializing Text Texture Provider");
+    TextTextureProvider::Init(config);
+    SPDLOG_LOGGER_INFO(ENGINE_UTIL_LOGGER, "Initialized Text Texture Provider");
+
+
     auto func = &Main::keyCallback;
     glfwSetKeyCallback(instance->window, func);
     // Load fallback Texture
@@ -226,6 +244,7 @@ namespace Engine::Graphics
 
   void Main::Terminate()
   {
+    SPDLOG_LOGGER_DEBUG(ENGINE_UTIL_LOGGER, "Terminating Graphics...");
     if (auto engine = Engine::Engine::instance; engine && engine->current_scene)
     {
       engine->current_scene->OnDisable(false);
@@ -234,6 +253,9 @@ namespace Engine::Graphics
       engine->current_scene.reset();
     }
     ReleaseDebugResources();
+    SPDLOG_LOGGER_DEBUG(ENGINE_UTIL_LOGGER, "Terminating Text Texture Provider...");
+    TextTextureProvider::Terminate();
+    SPDLOG_LOGGER_INFO(ENGINE_UTIL_LOGGER, "Terminated Text Texture Provider");
     materials.clear();
     textures.clear();
     FallbackTexture.reset();
@@ -246,6 +268,7 @@ namespace Engine::Graphics
     glfwDestroyWindow(window);
     window = nullptr;
     glfwTerminate();
+    SPDLOG_LOGGER_INFO(ENGINE_UTIL_LOGGER, "Terminated Graphics");
   }
 
   void Main::keyCallback(GLFWwindow* window, int key, int scancode, int action,

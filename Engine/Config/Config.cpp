@@ -81,6 +81,7 @@ Config::Config(std::string file_path)
   window = std::make_unique<Window>();
   graphics = std::make_unique<Graphics>();
   defaults = std::make_unique<Defaults>();
+  text = std::make_unique<Text>();
   cfg.load(file_path);
   if (cfg.empty())
   {
@@ -94,6 +95,8 @@ Config::Config(std::string file_path)
     cfg["Graphics"]["TexturePath"] = "textures/metadata";
     cfg["Graphics"]["ScenePath"] = "scenes";
     cfg["Graphics"]["RenderBoundingBoxes"] = false;
+    cfg["Text"]["DefaultFont"] = "fonts/Ldfcomicsans.ttf";
+    cfg["Text"]["DefaultFontSize"] = 0;
     cfg.save(file_path);
   }
   window->title = cfg["Window"]["Title"].as<std::string>();
@@ -107,6 +110,8 @@ Config::Config(std::string file_path)
   graphics->materialPath = cfg["Graphics"]["MaterialPath"].as<std::string>();
   graphics->texturePath = cfg["Graphics"]["TexturePath"].as<std::string>();
   graphics->scenePath = cfg["Graphics"]["ScenePath"].as<std::string>();
+  text->defaultFont = cfg["Text"]["DefaultFont"].as<std::string>();
+  text->defaultFontSize = cfg["Text"]["DefaultFontSize"].as<unsigned int>();
   graphics->renderBoundingBox =
     cfg["Graphics"]["RenderBoundingBoxes"].as<bool>();
 }
