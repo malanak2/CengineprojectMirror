@@ -9,7 +9,7 @@ class [[=Attr::Script{}]] ComponentTextRenderer : public ComponentRenderable {
 public:
   std::string GetMaterialPath() override {return "materials/text.json"; }
   std::string GetModelPath() override {return "models/quad.obj"; }
-  std::vector<Uniform> CollectUniforms() override {return {}; }
+  std::vector<Uniform> CollectUniforms() override {return UniformBuilder::Create()->Add(color)->Build(); }
 
   void Setup() override;
 
@@ -37,6 +37,8 @@ public:
     *lesser = scale;
     *higher = idk * scale;
   }
+  [[=Attr::Editor{}]]
+  int color = 0x000000;
 private:
   std::shared_ptr<TextTexture> texture = nullptr;
 };
